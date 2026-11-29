@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>UNIQ Menü · NFC dijital menü</title>
+<meta name="description" content="Kafe ve restoranlar için NFC ve karekodlu dijital menü. İçerik, alerjen ve kalori bilgisi yönetmeliğe uygun, tek panelden yönetilir.">
+<meta property="og:title" content="UNIQ Menü · NFC dijital menü">
+<meta property="og:description" content="Masaya dokun, menü açılsın. İçerik, alerjen ve kalori bilgisi tek yerde.">
+<meta name="theme-color" content="#ff9500">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='15' fill='%23ff9500'/%3E%3Cpath d='M20 18v16a12 12 0 0 0 24 0V18' fill='none' stroke='white' stroke-width='7' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: Apple HIG — sakin, net, içerik önde; gruplanmış listeler, sayfa (sheet) pencereleri, cam efekti
+   IDEA: iPhone'da müşteri menüsü, iPad'de işletme paneli, ikisi aynı veriyi canlı paylaşır
+   PICTURE: iki cihaz ekranı yan yana, çalışan uygulama
+   COLOUR and TYPE: iOS sistem renkleri, vurgu turuncu (ayarlardan değişir); SF Pro, yoksa Inter
+   LAYOUT: geniş ekranda iki cihaz, dar ekranda sekmeli; telefonda tam ekran uygulama */
+:root{color-scheme:light dark;
+--page:light-dark(#fbfbfd,#000);--bg:light-dark(#f2f2f7,#000);--bg2:light-dark(#fff,#1c1c1e);--bg3:light-dark(#f2f2f7,#2c2c2e);
+--l1:light-dark(#000,#fff);--l2:light-dark(rgba(60,60,67,.6),rgba(235,235,245,.6));--l3:light-dark(rgba(60,60,67,.3),rgba(235,235,245,.3));
+--sep:light-dark(rgba(60,60,67,.18),rgba(84,84,88,.55));--fill:light-dark(rgba(120,120,128,.12),rgba(120,120,128,.24));
+--mat:light-dark(rgba(249,249,249,.78),rgba(28,28,30,.72));
+--acc:light-dark(#ff9500,#ff9f0a);--red:light-dark(#ff3b30,#ff453a);--green:light-dark(#34c759,#30d158);--blue:light-dark(#007aff,#0a84ff);
+--sf:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display",Inter,system-ui,sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--page);color:var(--l1);font:16px/1.45 var(--sf);overflow-x:clip;-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;padding:0}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px;border-radius:8px}
+svg{display:block}
+/* sayfa */
+.hero{text-align:center;padding:clamp(36px,6vw,72px) 20px clamp(20px,3vw,36px);max-width:860px;margin:0 auto}
+.hero h1{font-size:clamp(32px,5.4vw,52px);line-height:1.05;letter-spacing:-.025em;font-weight:700;margin:0;text-wrap:balance}
+.hero p{font-size:clamp(17px,2vw,20px);color:var(--l2);margin:14px auto 0;max-width:58ch;text-wrap:balance}
+.switch{display:none;position:sticky;top:0;z-index:20;padding:10px 16px;background:var(--mat);backdrop-filter:blur(20px) saturate(180%);-webkit-backdrop-filter:blur(20px) saturate(180%);border-bottom:.5px solid var(--sep)}
+.seg{display:flex;background:var(--fill);border-radius:9px;padding:2px;max-width:420px;margin:0 auto}
+.seg button{flex:1;padding:7px 10px;border-radius:7px;font-size:14px;font-weight:500;min-height:36px;white-space:nowrap}
+.seg button[aria-pressed=true]{background:light-dark(#fff,#636366);box-shadow:0 3px 8px rgba(0,0,0,.12),0 1px 1px rgba(0,0,0,.04);font-weight:600}
+.stage{display:flex;gap:36px;justify-content:center;align-items:flex-start;padding:10px max(4vw,16px) 80px;max-width:1400px;margin:0 auto}
+.dev{position:relative;border-radius:54px;padding:12px;background:light-dark(#1d1d1f,#2a2a2c);box-shadow:0 40px 80px -40px rgba(0,0,0,.45),inset 0 0 0 1.5px light-dark(#3a3a3c,#48484a)}
+.dev-phone{width:414px;height:852px;flex:none}
+.dev-pad{flex:1;max-width:900px;height:852px;border-radius:36px;padding:14px}
+.scr{position:relative;width:100%;height:100%;border-radius:42px;overflow:hidden;background:var(--bg);isolation:isolate}
+.dev-pad .scr{border-radius:24px}
+.cap{text-align:center;color:var(--l2);font-size:14px;margin-top:14px}
+/* iOS parçaları */
+.scroll{position:absolute;inset:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none}
+.scroll::-webkit-scrollbar{display:none}
+.nav{position:sticky;top:0;z-index:5;height:50px;display:flex;align-items:center;justify-content:center;padding:0 16px;transition:background .2s,border-color .2s;border-bottom:.5px solid transparent}
+.nav.solid{background:var(--mat);backdrop-filter:blur(20px) saturate(180%);-webkit-backdrop-filter:blur(20px) saturate(180%);border-color:var(--sep)}
+.nav .st{font-size:17px;font-weight:600;opacity:0;transition:opacity .2s}
+.nav.solid .st{opacity:1}
+.lt{font-size:34px;font-weight:700;letter-spacing:-.02em;line-height:1.1;margin:0 16px 10px}
+.grp{background:var(--bg2);border-radius:12px;margin:0 16px 22px;overflow:hidden}
+.gh{font-size:13px;color:var(--l2);margin:0 32px 7px;text-transform:none}
+.gh.big{font-size:20px;font-weight:700;color:var(--l1);margin:0 20px 10px;letter-spacing:-.01em}
+.gf{font-size:13px;color:var(--l2);margin:-14px 32px 22px}
+.row{display:flex;align-items:center;gap:12px;padding:11px 16px;min-height:44px;width:100%;text-align:start;position:relative}
+.row+.row::before{content:"";position:absolute;top:0;right:0;left:16px;border-top:.5px solid var(--sep)}
+.row.rt+.row.rt::before{left:84px}
+.row .grow{flex:1}
+.row .sub{display:block;font-size:13px;color:var(--l2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row .val{color:var(--l2);white-space:nowrap}
+.chev{width:8px;height:13px;flex:none;color:var(--l3)}
+.th{width:56px;height:56px;border-radius:12px;flex:none;overflow:hidden}
+.pill{display:inline-flex;align-items:center;gap:3px;font-size:12px;font-weight:600;padding:2px 7px;border-radius:6px;background:var(--fill);color:var(--l2);white-space:nowrap}
+.pill.k{background:color-mix(in srgb,var(--acc) 16%,transparent);color:var(--acc)}
+.pill.r{background:color-mix(in srgb,var(--red) 14%,transparent);color:var(--red)}
+.pill.g{background:color-mix(in srgb,var(--green) 16%,transparent);color:var(--green)}
+.tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px}
+.price{font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}
+.search{display:flex;gap:8px;margin:0 16px 12px}
+.sf{flex:1;display:flex;align-items:center;gap:6px;background:var(--fill);border-radius:10px;padding:0 10px;height:38px}
+.sf svg{width:16px;height:16px;color:var(--l2);flex:none}
+.sf input{border:0;background:none;outline:0;flex:1;font-size:17px;height:100%}
+.sf input::placeholder{color:var(--l2)}
+.ib{position:relative;width:38px;height:38px;border-radius:10px;background:var(--fill);display:grid;place-items:center;color:var(--acc);flex:none}
+.ib svg{width:20px;height:20px}
+.badge{position:absolute;top:-4px;right:-4px;min-width:18px;height:18px;border-radius:9px;background:var(--red);color:#fff;font-size:11px;font-weight:700;display:grid;place-items:center;padding:0 5px}
+.cats{display:flex;gap:8px;overflow-x:auto;padding:0 16px 14px;scrollbar-width:none}
+.cats::-webkit-scrollbar{display:none}
+.cat{flex:none;padding:7px 14px;border-radius:999px;background:var(--bg2);font-size:15px;font-weight:500;min-height:36px;white-space:nowrap}
+.cat[aria-pressed=true]{background:var(--l1);color:var(--bg2)}
+.card{background:var(--bg2);border-radius:16px;margin:0 16px 22px;padding:16px;display:flex;gap:14px;align-items:center}
+.logo{width:56px;height:56px;border-radius:14px;background:var(--acc);display:grid;place-items:center;flex:none}
+.logo svg{width:34px;height:34px}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--green);margin-inline-end:5px;vertical-align:1px}
+.dot.off{background:var(--red)}
+.feat{display:flex;gap:12px;overflow-x:auto;padding:0 16px 24px;scroll-snap-type:x mandatory;scroll-padding-inline:16px;scrollbar-width:none}
+.feat::-webkit-scrollbar{display:none}
+.fc{flex:none;width:150px;scroll-snap-align:start;text-align:start;background:var(--bg2);border-radius:16px;overflow:hidden}
+.fc .th{width:150px;height:112px;border-radius:0}
+.fc div{padding:9px 12px 12px}
+.fc b{display:block;font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fc span{font-size:13px;color:var(--l2)}
+.out{opacity:.45}
+.legal{font-size:12px;color:var(--l2);text-align:center;margin:0 28px 24px;line-height:1.5}
+.tabbar{position:absolute;left:0;right:0;bottom:0;z-index:6;display:flex;justify-content:space-around;padding:7px 10px 26px;background:var(--mat);backdrop-filter:blur(20px) saturate(180%);-webkit-backdrop-filter:blur(20px) saturate(180%);border-top:.5px solid var(--sep)}
+.tab{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:10px;font-weight:500;color:var(--l2);min-width:70px;min-height:44px;position:relative}
+.tab svg{width:26px;height:26px}
+.tab[aria-pressed=true]{color:var(--acc)}
+.tab .badge{top:-2px;right:14px}
+.pad-bottom{height:96px}
+/* sheet */
+.sheet{position:absolute;inset:0;z-index:30;display:flex;align-items:flex-end;background:rgba(0,0,0,0);pointer-events:none;transition:background .3s}
+.sheet.on{background:rgba(0,0,0,.35);pointer-events:auto}
+.panel{width:100%;max-height:92%;background:var(--bg);border-radius:14px 14px 0 0;transform:translateY(105%);transition:transform .38s cubic-bezier(.32,.72,0,1);display:flex;flex-direction:column;overflow:hidden}
+.sheet.on .panel{transform:none}
+.dev-pad .sheet{align-items:center;justify-content:center}
+.dev-pad .panel{max-width:560px;max-height:90%;border-radius:14px;margin:0 16px;transform:translateY(40px) scale(.98);opacity:0;transition:transform .3s,opacity .2s}
+.dev-pad .sheet.on .panel{transform:none;opacity:1}
+.grab{width:36px;height:5px;border-radius:3px;background:var(--l3);margin:6px auto 0;flex:none}
+.sbar{display:flex;align-items:center;justify-content:space-between;padding:8px 16px;min-height:52px;flex:none}
+.sbar b{font-size:17px;font-weight:600}
+.lnk{color:var(--acc);font-size:17px;min-height:44px;padding:0 4px}
+.lnk.b{font-weight:600}
+.sbody{overflow-y:auto;padding-bottom:24px;overscroll-behavior:contain}
+.dhero{height:210px;margin:0 16px 16px;border-radius:20px;overflow:hidden}
+.dhero svg{width:100%;height:100%}
+.dt{margin:0 20px}
+.dt h2{font-size:28px;line-height:1.1;letter-spacing:-.02em;margin:0}
+.dt p{margin:4px 0 0;color:var(--l2)}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:var(--bg2);border-radius:12px;margin:16px 16px 22px}
+.stats div{padding:12px 8px;text-align:center}
+.stats div+div{border-inline-start:.5px solid var(--sep)}
+.stats b{display:block;font-size:22px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.stats span{font-size:12px;color:var(--l2)}
+.txt{padding:12px 16px;font-size:15px}
+.cta{display:flex;align-items:center;gap:12px;padding:12px 16px 30px;border-top:.5px solid var(--sep);background:var(--mat);backdrop-filter:blur(20px);flex:none}
+.btn{flex:1;background:var(--acc);color:#fff;border-radius:14px;min-height:50px;font-size:17px;font-weight:600;padding:0 18px}
+.btn.gray{background:var(--fill);color:var(--acc)}
+.btn.red{background:none;color:var(--red)}
+.btn:disabled{opacity:.4}
+.step{display:flex;align-items:center;background:var(--fill);border-radius:10px;height:36px;flex:none}
+.step button{width:42px;height:36px;font-size:20px;color:var(--l1)}
+.step b{min-width:22px;text-align:center;font-variant-numeric:tabular-nums}
+.sw{appearance:none;-webkit-appearance:none;width:51px;height:31px;border-radius:16px;background:var(--fill);position:relative;flex:none;cursor:pointer;transition:background .2s;margin:0}
+.sw::after{content:"";position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 3px 8px rgba(0,0,0,.15),0 3px 1px rgba(0,0,0,.06);transition:transform .25s}
+.sw:checked{background:var(--green)}
+.sw:checked::after{transform:translateX(20px)}
+.sw.rd:checked{background:var(--red)}
+input[type=range]{width:100%;accent-color:var(--acc)}
+.fi{border:0;background:none;outline:0;text-align:end;font-size:17px;flex:1;min-height:30px;color:var(--l2)}
+.fi:focus{color:var(--l1)}
+.fta{width:100%;border:0;background:none;outline:0;resize:vertical;min-height:80px;font-size:16px;padding:12px 16px;display:block}
+select.fi{appearance:none;-webkit-appearance:none;cursor:pointer;text-align-last:end}
+.algrid{display:flex;flex-wrap:wrap;gap:8px;padding:14px 16px}
+.alc{padding:8px 13px;border-radius:999px;background:var(--fill);font-size:14px;font-weight:500;min-height:36px}
+.alc[aria-pressed=true]{background:var(--red);color:#fff}
+.empty{text-align:center;color:var(--l2);padding:36px 24px}
+.empty b{display:block;color:var(--l1);font-size:17px;margin-bottom:4px}
+/* iPad paneli */
+.pad{display:grid;grid-template-columns:230px minmax(0,1fr);height:100%}
+.side{background:var(--bg);border-inline-end:.5px solid var(--sep);padding:20px 12px;overflow-y:auto}
+.side h3{font-size:28px;font-weight:700;letter-spacing:-.02em;margin:6px 8px 16px}
+.si{display:flex;align-items:center;gap:10px;width:100%;padding:9px 10px;border-radius:10px;font-size:16px;min-height:44px;text-align:start}
+.si svg{width:22px;height:22px;color:var(--acc);flex:none}
+.si[aria-pressed=true]{background:var(--acc);color:#fff}
+.si[aria-pressed=true] svg{color:#fff}
+.si .badge{position:static;margin-inline-start:auto}
+.main{position:relative;background:var(--bg)}
+.main .scroll{padding-top:4px}
+.toolbar{display:flex;align-items:center;gap:10px;margin:0 16px 14px}
+.toolbar .sf{background:var(--bg2)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin:0 16px 22px}
+.kpi{background:var(--bg2);border-radius:16px;padding:16px;display:flex;gap:14px;align-items:center}
+.kpi .num{font-size:44px;font-weight:700;letter-spacing:-.03em;line-height:1;font-variant-numeric:tabular-nums}
+.kpi p{margin:4px 0 0;font-size:14px;color:var(--l2)}
+.ring{width:84px;height:84px;flex:none}
+.tables{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px;margin:0 16px 22px}
+.tc{background:var(--bg2);border-radius:14px;padding:12px;text-align:start;min-height:80px;border:2px solid transparent}
+.tc[aria-pressed=true]{border-color:var(--acc)}
+.tc b{display:block;font-size:17px}
+.stand{margin:0 16px 22px;background:var(--bg2);border-radius:20px;padding:22px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px;align-items:center}
+.stand .no{font-size:56px;font-weight:800;letter-spacing:-.03em;line-height:1;color:var(--acc)}
+.stand h4{font-size:20px;margin:8px 0 2px;letter-spacing:-.01em}
+.stand p{margin:0;color:var(--l2);font-size:14px}
+.qr{width:132px;height:132px;background:#fff;border-radius:14px;padding:9px;box-shadow:0 0 0 .5px var(--sep)}
+.sws{display:flex;gap:12px;padding:14px 16px;flex-wrap:wrap}
+.swc{width:34px;height:34px;border-radius:50%;box-shadow:inset 0 0 0 2px rgba(0,0,0,.08)}
+.swc[aria-pressed=true]{outline:3px solid var(--l1);outline-offset:2px}
+.cr{display:grid;grid-template-columns:minmax(0,1fr) 76px 64px 32px;gap:8px;align-items:center;padding:8px 16px;position:relative}
+.cr+.cr::before{content:"";position:absolute;top:0;right:0;left:16px;border-top:.5px solid var(--sep)}
+.cr select,.cr input{background:var(--fill);border:0;border-radius:8px;height:36px;padding:0 8px;font-size:16px;width:100%}
+.cr span{text-align:end;font-size:14px;color:var(--l2);white-space:nowrap;font-variant-numeric:tabular-nums}
+.cr button{color:var(--red);font-size:20px;height:36px}
+.toast{position:fixed;left:50%;bottom:28px;z-index:99;transform:translate(-50%,140px);background:light-dark(rgba(30,30,32,.92),rgba(235,235,240,.95));color:light-dark(#fff,#000);border-radius:16px;padding:10px 10px 10px 18px;display:flex;gap:14px;align-items:center;font-size:15px;transition:transform .35s cubic-bezier(.32,.72,0,1),opacity .2s;max-width:92vw;backdrop-filter:blur(20px);opacity:0;pointer-events:none}
+.toast.on{transform:translate(-50%,0);opacity:1;pointer-events:auto}
+.toast button{color:var(--acc);font-weight:600;padding:8px 10px;min-height:40px}
+.demo{font-size:13px;color:var(--l2);text-align:center;margin:0 20px 24px}
+.brand{display:flex;align-items:center;justify-content:space-between;gap:12px;max-width:1240px;margin:0 auto;padding:14px max(4vw,16px)}
+.brand a{display:flex;align-items:center;gap:10px;color:inherit;text-decoration:none;font-weight:700;font-size:19px;letter-spacing:-.01em}
+.brand img{width:32px;height:32px;border-radius:8px}
+.brand span{font-size:13px;color:var(--l2)}
+.eyebrow{display:inline-block;font-size:15px;font-weight:600;color:var(--acc);margin-bottom:10px}
+.foot{border-top:.5px solid var(--sep);padding:28px 20px 40px;text-align:center;color:var(--l2);font-size:14px}
+.foot b{color:var(--l1)}
+@media(max-width:600px){.foot{padding-bottom:28px}}
+@media(max-width:1179px){.switch{display:block}.stage{display:block;padding-top:20px}.dev-phone{margin:0 auto}.dev-pad{max-width:none}body:not(.va) .w-pad,body.va .w-phone{display:none}}
+@media(max-width:760px){.pad{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}.side{display:flex;gap:6px;overflow-x:auto;padding:10px 12px;border-inline-end:0;border-bottom:.5px solid var(--sep);scrollbar-width:none}.side h3{display:none}.si{width:auto;flex:none;white-space:nowrap;padding:7px 12px}.si .badge{margin-inline-start:4px}.stand{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.hero{padding:28px 20px 18px}.stage{padding:0 0 0}.dev{padding:0;border-radius:0;box-shadow:none;background:none}.dev-phone,.dev-pad{width:100%;height:calc(100dvh - 57px)}.scr,.dev-pad .scr{border-radius:0}.cap{display:none}.toast{bottom:100px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="brand"><a href="#"><img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='15' fill='%23ff9500'/%3E%3Cpath d='M20 18v16a12 12 0 0 0 24 0V18' fill='none' stroke='white' stroke-width='7' stroke-linecap='round'/%3E%3C/svg%3E" alt="">UNIQ Menü</a><span>Bir UNIQ Games ürünü</span></div>
+<header class="hero">
+  <span class="eyebrow">NFC ve karekodlu dijital menü</span>
+  <h1>Menünüz yönetmeliğe hazır: içerik, alerjen ve kalori tek dokunuşta</h1>
+  <p>Müşteri masadaki standa telefonunu dokundurur, menü açılır. İşletme her şeyi iPad'den yönetir. Bu demo çalışıyor: panelde yaptığınız değişiklik menüye anında yansır.</p>
+</header>
+<div class="switch"><div class="seg" role="group" aria-label="Görünüm"><button id="vPhone" aria-pressed="true">Müşteri · iPhone</button><button id="vPad" aria-pressed="false">İşletme · iPad</button></div></div>
+
+<main class="stage">
+  <div class="w-phone">
+    <div class="dev dev-phone"><div class="scr" id="phone">
+      <div class="scroll" id="pScroll"></div>
+      <nav class="tabbar" id="tabbar" aria-label="Sekmeler"></nav>
+      <div class="sheet" id="pSheet" role="dialog" aria-modal="true"><div class="panel" id="pPanel"></div></div>
+    </div></div>
+    <p class="cap">Müşterinin gördüğü</p>
+  </div>
+  <div class="w-pad" style="flex:1;max-width:900px">
+    <div class="dev dev-pad"><div class="scr"><div class="pad">
+      <aside class="side" id="side"></aside>
+      <section class="main" id="main">
+        <div class="scroll" id="aScroll"></div>
+        <div class="sheet" id="aSheet" role="dialog" aria-modal="true"><div class="panel" id="aPanel"></div></div>
+      </section>
+    </div></div></div>
+    <p class="cap">İşletmenin gördüğü</p>
+  </div>
+</main>
+<footer class="foot"><b>UNIQ Menü</b> · Biga, Çanakkale<br>Demodaki "Liman Kahve" örnek bir işletmedir, ürün ve kalori değerleri örnektir.<br>© 2026 UNIQ Games</footer>
+<div class="toast" id="toast" role="status"><span id="tMsg"></span><button id="tBtn">Geri al</button></div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const tl=n=>'₺'+Number(n||0).toLocaleString('tr-TR');
+const has=v=>v!==null&&v!==undefined&&v!==''&&!Number.isNaN(+v);
+const CATS=[['sicak','Sıcak içecekler'],['soguk','Soğuk içecekler'],['tatli','Tatlılar'],['atis','Atıştırmalıklar']];
+const CATN=Object.fromEntries(CATS);
+const AL=[['gluten','Gluten'],['sut','Süt'],['yumurta','Yumurta'],['kuruyemis','Sert kabuklu meyve'],['yerfistigi','Yer fıstığı'],['soya','Soya'],['susam','Susam'],['sulfit','Sülfit'],['kereviz','Kereviz'],['hardal','Hardal'],['balik','Balık'],['kabuklu','Kabuklular'],['yumusakca','Yumuşakçalar'],['acibakla','Acı bakla']];
+const ALN=Object.fromEntries(AL);
+const SHAPES=[['cup','Fincan'],['glass','Bardak'],['cake','Dilim pasta'],['cookie','Kurabiye'],['plate','Tabak'],['bowl','Kase']];
+const ACC={orange:['#ff9500','#ff9f0a'],blue:['#007aff','#0a84ff'],green:['#34c759','#30d158'],indigo:['#5856d6','#5e5ce6'],pink:['#ff2d55','#ff375f'],brown:['#a2845e','#ac8e68']};
+const PRE=[['Tam yağlı süt',64],['Yarım yağlı süt',46],['Espresso',2],['Şeker',387],['Bal',304],['Un',364],['Tereyağı',717],['Yumurta',143],['Krem peynir',342],['Krema',340],['Kakao tozu',228],['Bitter çikolata',546],['Dondurma',207],['Çilek',32],['Avokado',160],['Ekşi maya ekmek',260],['Tost ekmeği',265],['Kaşar peyniri',375],['Ceviz',654],['Antep fıstığı',560],['Limon suyu',22]];
+const it=(id,cat,name,price,por,kcal,ing,al,o={})=>({id,cat,name,price,por,kcal,ing,al,vegan:false,veg:true,alc:false,pork:false,out:false,feat:false,shape:'cup',hue:30,...o});
+const SEED={
+ cafe:{name:'Liman Kahve',addr:'Cumhuriyet Mah., Biga / Çanakkale',open:'08:00',close:'23:00',wifi:'LimanKahve-Misafir',acc:'orange'},
+ tables:{count:12,written:[1,2,3,4,5,6]},calls:[],
+ items:[
+ it(1,'sicak','Türk kahvesi',70,'80 ml',5,'Kavrulmuş Türk kahvesi, su. Şeker isteğe göre eklenir.',[],{vegan:true,feat:true,hue:28}),
+ it(2,'sicak','Latte',120,'300 ml',190,'Çift shot espresso, tam yağlı süt',['sut'],{feat:true,hue:32}),
+ it(3,'sicak','Cappuccino',110,'250 ml',130,'Espresso, tam yağlı süt, süt köpüğü',['sut'],{hue:36}),
+ it(4,'sicak','Flat white',115,'200 ml',120,'Çift shot espresso, tam yağlı süt',['sut'],{hue:24}),
+ it(5,'sicak','Americano',95,'300 ml',10,'Espresso, sıcak su',[],{vegan:true,hue:20}),
+ it(6,'sicak','Sıcak çikolata',125,'250 ml',260,'Tam yağlı süt, kakao, bitter çikolata, şeker',['sut','soya'],{hue:14}),
+ it(7,'sicak','Çay',25,'100 ml',2,'Demlenmiş siyah çay, su',[],{vegan:true,hue:8}),
+ it(8,'soguk','Ice latte',130,'350 ml',150,'Espresso, tam yağlı süt, buz',['sut'],{shape:'glass',hue:32}),
+ it(9,'soguk','Cold brew',120,'350 ml',5,'18 saat soğuk demlenmiş kahve, buz',[],{vegan:true,shape:'glass',hue:22}),
+ it(10,'soguk','Ev yapımı limonata',110,'330 ml',140,'Taze sıkılmış limon suyu, su, şeker, nane',[],{vegan:true,feat:true,shape:'glass',hue:52}),
+ it(11,'soguk','Çilekli milkshake',145,'400 ml',380,'Vanilyalı dondurma, tam yağlı süt, çilek',['sut','yumurta'],{shape:'glass',hue:345}),
+ it(12,'tatli','San Sebastian cheesecake',190,'130 g',430,'Krem peynir, krema, yumurta, şeker, un',['sut','yumurta','gluten'],{feat:true,shape:'cake',hue:38}),
+ it(13,'tatli','Cevizli brownie',140,'80 g',350,'Bitter çikolata, tereyağı, şeker, yumurta, un, ceviz',['gluten','sut','yumurta','kuruyemis','soya'],{shape:'cake',hue:18}),
+ it(14,'tatli','Fıstıklı kurabiye',60,'40 g',null,'Un, tereyağı, şeker, Antep fıstığı, yumurta',['gluten','sut','yumurta','kuruyemis'],{shape:'cookie',hue:85}),
+ it(15,'atis','Kaşarlı tost',150,'150 g',380,'Tost ekmeği, kaşar peyniri, tereyağı',['gluten','sut'],{shape:'plate',hue:40}),
+ it(16,'atis','Avokadolu ekşi maya',210,'220 g',420,'Ekşi maya ekmek, avokado, cherry domates, susam, zeytinyağı',['gluten','susam'],{vegan:true,shape:'plate',hue:95}),
+ it(17,'atis','Günün çorbası',120,'300 ml',null,'',[],{veg:false,shape:'bowl',hue:24})]};
+const KEY='uniqmenu-demo-v1';
+let S;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!S||!Array.isArray(S.items))S=JSON.parse(JSON.stringify(SEED));
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const U={tab:'menu',cat:'all',q:'',avoid:new Set(),diet:{vegan:false,veg:false,gf:false},maxK:800,cart:{},note:'',table:4,av:'overview',aq:'',edit:null,draft:null,rows:[],sel:4,undo:null};
+
+/* ikonlar */
+const I={
+ search:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg>',
+ filter:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2.2"/><circle cx="10" cy="17" r="2.2"/></svg>',
+ menu:'<svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4h16v20H6z"/><path d="M10 10h8M10 14h8M10 18h5"/></svg>',
+ bag:'<svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M6 9h16l-1.2 15H7.2z"/><path d="M10 11V8a4 4 0 0 1 8 0v3" stroke-linecap="round"/></svg>',
+ info:'<svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="14" cy="14" r="10"/><path d="M14 13v6"/><circle cx="14" cy="9" r=".6" fill="currentColor"/></svg>',
+ chev:'<svg class="chev" viewBox="0 0 8 13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m1.5 1.5 5 5-5 5"/></svg>',
+ gauge:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 18a9 9 0 1 1 16 0"/><path d="m12 13 4-4"/></svg>',
+ list:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1" fill="currentColor"/><circle cx="4.5" cy="12" r="1" fill="currentColor"/><circle cx="4.5" cy="18" r="1" fill="currentColor"/></svg>',
+ nfc:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 8.5a5 5 0 0 1 0 7M11.5 6a8.5 8.5 0 0 1 0 12M15 3.5a12 12 0 0 1 0 17"/><circle cx="4.5" cy="12" r="1.4" fill="currentColor"/></svg>',
+ gear:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1" stroke-linecap="round"/></svg>',
+ cup:'<svg viewBox="0 0 40 40" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 16h20v6a10 10 0 0 1-10 10 10 10 0 0 1-10-10z"/><path d="M28 18h2a4 4 0 0 1 0 8h-3"/><path d="M14 6c-2 2.5 2 4 0 7M20 5c-2 2.5 2 4.5 0 8"/></svg>'};
+function thumb(sh,h){
+ const a=`hsl(${h} 70% 86%)`,a2=`hsl(${h} 80% 93%)`,b=`hsl(${h} 55% 68%)`,d=`hsl(${h} 45% 38%)`,k=`hsl(${h} 40% 20%)`;
+ const steam=(x)=>`<path d="M${x} 16c-3 4 3 6 0 11M${x+8} 14c-3 4 3 7 0 12" stroke="#fff" stroke-width="2.6" fill="none" stroke-linecap="round" opacity=".9"/>`;
+ const G={
+ cup:`<ellipse cx="40" cy="62" rx="25" ry="5.5" fill="#fff" opacity=".95"/><ellipse cx="40" cy="63" rx="16" ry="2.5" fill="${b}" opacity=".5"/><path d="M22 34h32v10a16 16 0 0 1-16 16 16 16 0 0 1-16-16z" fill="#fff"/><path d="M54 38h3a6 6 0 0 1 0 12h-5" fill="none" stroke="#fff" stroke-width="3.6"/><ellipse cx="38" cy="34" rx="16" ry="4.2" fill="${k}"/><ellipse cx="36" cy="33.4" rx="6" ry="1.4" fill="${b}" opacity=".7"/>${steam(32)}`,
+ glass:`<path d="M26 16h28l-3.5 50h-21z" fill="#fff" opacity=".6"/><path d="M27.6 30h24.8l-2.5 35h-19.8z" fill="${d}" opacity=".85"/><rect x="32" y="33" width="9" height="9" rx="2.4" fill="#fff" opacity=".7" transform="rotate(14 36 37)"/><rect x="41" y="40" width="8" height="8" rx="2.2" fill="#fff" opacity=".55" transform="rotate(-10 45 44)"/><path d="M47 8l-5 34" stroke="${k}" stroke-width="3.2" stroke-linecap="round"/><path d="M29 18v44" stroke="#fff" stroke-width="2" opacity=".8" stroke-linecap="round"/>`,
+ cake:`<ellipse cx="40" cy="62" rx="28" ry="6" fill="#fff"/><path d="M16 58V46l46-14v26z" fill="#fff"/><path d="M16 46 62 32 50 24z" fill="${a2}"/><path d="M16 52l46-11" stroke="${b}" stroke-width="4"/><path d="M16 58l46-1" stroke="${d}" stroke-width="3"/><circle cx="48" cy="27" r="3.6" fill="${d}"/>`,
+ cookie:`<ellipse cx="40" cy="62" rx="26" ry="5" fill="#fff" opacity=".9"/><circle cx="40" cy="42" r="21" fill="${b}"/><circle cx="40" cy="42" r="21" fill="none" stroke="${d}" stroke-width="2" opacity=".4"/>${[[32,34],[46,36],[38,47],[50,48],[30,48],[42,28]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="2.6" fill="${d}"/>`).join('')}`,
+ plate:`<ellipse cx="40" cy="54" rx="30" ry="11" fill="#fff"/><ellipse cx="40" cy="53" rx="20" ry="6" fill="${a2}"/><path d="M18 50 36 26l9 26z" fill="${b}" stroke="${d}" stroke-width="2.4" stroke-linejoin="round"/><path d="M35 52 54 28l7 24z" fill="${b}" stroke="${d}" stroke-width="2.4" stroke-linejoin="round"/>`,
+ bowl:`<ellipse cx="40" cy="60" rx="20" ry="4" fill="${b}" opacity=".5"/><path d="M14 38h52a26 22 0 0 1-52 0z" fill="#fff"/><ellipse cx="40" cy="38" rx="26" ry="5.5" fill="${d}"/><ellipse cx="34" cy="37" rx="6" ry="1.4" fill="${a2}" opacity=".8"/>${steam(32)}`};
+ return `<svg viewBox="0 0 80 80" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="80" height="80" fill="${a}"/><circle cx="18" cy="12" r="34" fill="${a2}" opacity=".7"/>${G[sh]||G.cup}</svg>`;
+}
+const th=(i,c='th')=>`<span class="${c}">${thumb(i.shape,i.hue)}</span>`;
+const isOpen=()=>{const d=new Date(),m=d.getHours()*60+d.getMinutes(),p=s=>{const[h,mm]=String(s).split(':').map(Number);return h*60+(mm||0)};const o=p(S.cafe.open),c=p(S.cafe.close);return c>o?m>=o&&m<c:m>=o||m<c};
+const filtersOn=()=>U.avoid.size+Object.values(U.diet).filter(Boolean).length+(U.maxK<800?1:0);
+const pass=i=>!i.al.some(a=>U.avoid.has(a))&&(!U.diet.vegan||i.vegan)&&(!U.diet.veg||i.veg)&&(!U.diet.gf||!i.al.includes('gluten'))&&(U.maxK>=800||(has(i.kcal)&&i.kcal<=U.maxK));
+const cartN=()=>Object.values(U.cart).reduce((a,b)=>a+b,0);
+const tags=i=>`<span class="tags">${has(i.kcal)?`<span class="pill k">${i.kcal} kcal</span>`:'<span class="pill r">Kalori girilmedi</span>'}${i.vegan?'<span class="pill g">Vegan</span>':''}${i.al.slice(0,3).map(a=>`<span class="pill">${ALN[a]}</span>`).join('')}${i.al.length>3?`<span class="pill">+${i.al.length-3}</span>`:''}</span>`;
+
+/* ---------- iPhone ---------- */
+function renderPhone(){
+ const sc=$('pScroll'),t=U.tab;
+ if(t==='menu'){
+  sc.innerHTML=`<div class="nav" id="pNav"><span class="st">${esc(S.cafe.name)}</span></div>
+  <h1 class="lt">${esc(S.cafe.name)}</h1>
+  <div class="card"><div class="logo">${I.cup}</div><div class="grow" style="flex:1"><b style="font-size:17px">Masa ${U.table}</b><div style="font-size:14px;color:var(--l2)"><span class="dot${isOpen()?'':' off'}"></span>${isOpen()?'Açık · '+esc(S.cafe.close)+"'e kadar":'Şu an kapalı · '+esc(S.cafe.open)+"'de açılır"}</div></div></div>
+  <div class="search"><label class="sf">${I.search}<input id="q" type="search" placeholder="Ara" value="${esc(U.q)}" aria-label="Menüde ara"></label><button class="ib" data-act="filters" aria-label="Filtreler">${I.filter}${filtersOn()?`<span class="badge">${filtersOn()}</span>`:''}</button></div>
+  <div class="cats" id="cats"></div><div id="mList"></div>
+  <p class="legal">Ürün içerik, alerjen ve enerji bilgileri işletme beyanıdır. Gıda alerjiniz varsa siparişten önce personele bildirin.<br>Bu bilgilere karekod ve NFC ile ulaşabilirsiniz.</p><div class="pad-bottom"></div>`;
+  renderCats();renderList();
+ } else if(t==='order'){
+  const lines=Object.entries(U.cart).map(([id,q])=>[S.items.find(i=>i.id==id),q]).filter(([i])=>i);
+  const tp=lines.reduce((s,[i,q])=>s+i.price*q,0),tk=lines.reduce((s,[i,q])=>s+(has(i.kcal)?i.kcal*q:0),0),miss=lines.some(([i])=>!has(i.kcal));
+  sc.innerHTML=`<div class="nav" id="pNav"><span class="st">Siparişim</span></div><h1 class="lt">Siparişim</h1>`+
+  (lines.length?`<div class="grp">${lines.map(([i,q])=>`<div class="row rt">${th(i)}<div class="grow"><b style="font-weight:500">${esc(i.name)}</b><span class="sub">${tl(i.price)} · ${has(i.kcal)?i.kcal+' kcal':'kalori yok'}</span></div><div class="step"><button data-act="dec" data-id="${i.id}" aria-label="Azalt">−</button><b>${q}</b><button data-act="inc" data-id="${i.id}" aria-label="Arttır">+</button></div></div>`).join('')}</div>
+  <div class="grp"><div class="row"><span class="grow">Toplam</span><span class="price" style="font-size:19px">${tl(tp)}</span></div><div class="row"><span class="grow">Toplam enerji</span><span class="val">${tk.toLocaleString('tr-TR')} kcal${miss?'+':''}</span></div></div>
+  ${miss?'<p class="gf" style="margin-top:-14px">Bazı ürünlerin kalori bilgisi girilmediği için toplam eksik olabilir.</p>':''}
+  <p class="gh">Not</p><div class="grp"><textarea class="fta" id="note" placeholder="ör. Latte laktozsuz süt ile" aria-label="Sipariş notu">${esc(U.note)}</textarea></div>
+  <div style="display:flex;flex-direction:column;gap:10px;margin:0 16px 22px"><button class="btn" data-act="send">Siparişi garsona gönder</button><button class="btn gray" data-act="bill">Hesap iste</button></div>
+  <p class="demo">Demo: sipariş iPad'deki panele düşer. Ödeme masada yapılır.</p>`
+  :`<div class="empty"><b>Siparişiniz boş</b>Menüden ürün seçip "Siparişe ekle"ye dokunun.</div><div style="margin:0 16px"><button class="btn gray" style="width:100%" data-act="bill">Hesap iste</button></div>`)+'<div class="pad-bottom"></div>';
+ } else {
+  const c=S.cafe;
+  sc.innerHTML=`<div class="nav" id="pNav"><span class="st">Bilgi</span></div><h1 class="lt">Bilgi</h1>
+  <div class="grp"><div class="row"><span class="grow">Çalışma saatleri</span><span class="val">${esc(c.open)} – ${esc(c.close)}</span></div><div class="row"><span class="grow">Adres</span><span class="val" style="white-space:normal;text-align:end">${esc(c.addr)}</span></div><div class="row"><span class="grow">Wi-Fi</span><span class="val">${esc(c.wifi)}</span></div><div class="row"><span class="grow">Masa</span><span class="val">${U.table}</span></div></div>
+  <p class="gh">Gıda bilgilendirmesi</p>
+  <div class="grp"><div class="txt">Menüdeki her ürün için bileşenler, enerji (kcal) değeri, Türk Gıda Kodeksi'ndeki 14 alerjen grubu ile alkol ve domuz kaynaklı bileşen bilgisi yer alır. Değerler işletme beyanıdır.</div></div>
+  <p class="gh">Alerjen grupları</p><div class="grp"><div class="algrid">${AL.map(([k,n])=>`<span class="pill" style="font-size:13px;padding:5px 10px">${n}</span>`).join('')}</div></div>
+  <div class="pad-bottom"></div>`;
+ }
+ $('tabbar').innerHTML=[['menu','Menü',I.menu],['order','Siparişim',I.bag],['info','Bilgi',I.info]].map(([k,n,ic])=>`<button class="tab" data-tab="${k}" aria-pressed="${U.tab===k}">${ic}${n}${k==='order'&&cartN()?`<span class="badge">${cartN()}</span>`:''}</button>`).join('');
+ navWatch();
+}
+function renderCats(){$('cats').innerHTML=[['all','Tümü'],...CATS].map(([k,n])=>`<button class="cat" data-cat="${k}" aria-pressed="${U.cat===k}">${n}</button>`).join('')}
+function renderList(){
+ const q=U.q.trim().toLocaleLowerCase('tr');
+ const base=S.items.filter(i=>(U.cat==='all'||i.cat===U.cat)&&(!q||(i.name+' '+i.ing).toLocaleLowerCase('tr').includes(q)));
+ const vis=base.filter(pass),hid=base.length-vis.length;
+ let h='';
+ if(U.cat==='all'&&!q&&!filtersOn()){const f=S.items.filter(i=>i.feat&&!i.out);if(f.length)h+=`<p class="gh big">Önerilenler</p><div class="feat">${f.map(i=>`<button class="fc" data-open="${i.id}">${th(i)}<div><b>${esc(i.name)}</b><span>${tl(i.price)}${has(i.kcal)?' · '+i.kcal+' kcal':''}</span></div></button>`).join('')}</div>`}
+ if(hid)h+=`<p class="gh" style="margin-bottom:14px">Filtreleriniz nedeniyle ${hid} ürün gizlendi. <button class="lnk" style="font-size:13px;min-height:0" data-act="clearF">Temizle</button></p>`;
+ for(const[k,n]of CATS){const g=vis.filter(i=>i.cat===k);if(!g.length)continue;
+  h+=`<p class="gh big">${n}</p><div class="grp">${g.map(i=>`<button class="row rt${i.out?' out':''}" data-open="${i.id}">${th(i)}<span class="grow"><b style="font-weight:500">${esc(i.name)}</b><span class="sub">${i.ing?esc(i.ing):'İçerik bilgisi eklenmedi'}</span>${tags(i)}</span><span class="price">${i.out?'<span class="val">Tükendi</span>':tl(i.price)}</span></button>`).join('')}</div>`}
+ if(!vis.length)h+=`<div class="empty"><b>Sonuç yok</b>Aramanızı ya da filtreleri değiştirin.</div>`;
+ $('mList').innerHTML=h;
+}
+function navWatch(){const sc=$('pScroll'),n=$('pNav');if(!n)return;const f=()=>n.classList.toggle('solid',sc.scrollTop>44);sc.onscroll=f;f()}
+function openSheet(which,html){const p=$(which==='p'?'pPanel':'aPanel');p.innerHTML=html;$(which==='p'?'pSheet':'aSheet').classList.add('on');setTimeout(()=>p.querySelector('button')?.focus({preventScroll:true}),50)}
+function closeSheet(which){$(which==='p'?'pSheet':'aSheet').classList.remove('on')}
+let qty=1;
+function detail(id){
+ const i=S.items.find(x=>x.id==id);if(!i)return;qty=1;
+ const kj=has(i.kcal)?Math.round(i.kcal*4.184):null;
+ const free=AL.length-i.al.length;
+ openSheet('p',`<div class="grab"></div><div class="sbar"><span></span><button class="lnk b" data-close="p">Kapat</button></div>
+ <div class="sbody"><div class="dhero">${thumb(i.shape,i.hue)}</div>
+ <div class="dt"><h2>${esc(i.name)}</h2><p>${esc(CATN[i.cat])} · ${tl(i.price)}${i.out?' · Tükendi':''}</p><div class="tags" style="margin-top:8px">${i.vegan?'<span class="pill g">Vegan</span>':''}${i.veg&&!i.vegan?'<span class="pill g">Vejetaryen</span>':''}${!i.al.includes('gluten')&&i.ing?'<span class="pill">Glütensiz</span>':''}</div></div>
+ <div class="stats"><div><b>${has(i.kcal)?i.kcal:'—'}</b><span>kcal</span></div><div><b>${kj??'—'}</b><span>kJ</span></div><div><b style="font-size:19px;line-height:1.35">${esc(i.por)}</b><span>porsiyon</span></div></div>
+ ${has(i.kcal)?'':'<p class="gf" style="margin-top:-12px">İşletme bu ürünün enerji değerini henüz girmedi.</p>'}
+ <p class="gh">Bileşenler</p><div class="grp"><div class="txt">${i.ing?esc(i.ing):'<span style="color:var(--l2)">Henüz girilmedi</span>'}</div></div>
+ <p class="gh">Alerjenler</p><div class="grp">${i.al.length?`<div class="algrid">${i.al.map(a=>`<span class="pill r" style="font-size:14px;padding:6px 11px">${ALN[a]}</span>`).join('')}</div>`:''}<div class="row"><span class="grow" style="color:var(--l2);font-size:15px">${i.al.length?`Diğer ${free} alerjen grubunu içermez.`:'14 alerjen grubundan hiçbirini içermez.'}</span></div></div>
+ <div class="grp"><div class="row"><span class="grow">Alkol</span><span class="val">${i.alc?'İçerir':'İçermez'}</span></div><div class="row"><span class="grow">Domuz kaynaklı bileşen</span><span class="val">${i.pork?'İçerir':'İçermez'}</span></div></div></div>
+ <div class="cta"><div class="step"><button data-act="q-" aria-label="Azalt">−</button><b id="qn">1</b><button data-act="q+" aria-label="Arttır">+</button></div><button class="btn" id="addBtn" data-act="add" data-id="${i.id}" ${i.out?'disabled':''}>${i.out?'Tükendi':'Siparişe ekle · '+tl(i.price)}</button></div>`);
+}
+function filterSheet(){
+ openSheet('p',`<div class="grab"></div><div class="sbar"><button class="lnk" data-act="clearF">Sıfırla</button><b>Filtreler</b><button class="lnk b" data-close="p">Bitti</button></div>
+ <div class="sbody"><p class="gh">Beslenme</p><div class="grp">
+ ${[['vegan','Vegan'],['veg','Vejetaryen'],['gf','Glütensiz']].map(([k,n])=>`<label class="row"><span class="grow">${n}</span><input type="checkbox" class="sw" data-diet="${k}" ${U.diet[k]?'checked':''}></label>`).join('')}</div>
+ <p class="gh">En fazla enerji</p><div class="grp"><div class="row"><input type="range" id="maxK" min="100" max="800" step="50" value="${U.maxK}" aria-label="En fazla kalori"><span class="val" id="maxKv" style="min-width:86px;text-align:end">${U.maxK>=800?'Sınırsız':U.maxK+' kcal'}</span></div></div>
+ <p class="gh">Bunları içermesin</p><div class="grp">${AL.map(([k,n])=>`<label class="row"><span class="grow">${n}</span><input type="checkbox" class="sw rd" data-avoid="${k}" ${U.avoid.has(k)?'checked':''}></label>`).join('')}</div>
+ <p class="gf">Kalori filtresi açıkken kalori bilgisi girilmemiş ürünler gösterilmez.</p></div>`);
+}
+
+/* ---------- iPad ---------- */
+const NAV=[['overview','Genel bakış',I.gauge],['products','Ürünler',I.list],['tables','Masalar ve NFC',I.nfc],['settings','Ayarlar',I.gear]];
+const ring=(p,c)=>{const r=34,C=2*Math.PI*r;return `<svg class="ring" viewBox="0 0 84 84"><circle cx="42" cy="42" r="${r}" fill="none" stroke="${c}" stroke-opacity=".2" stroke-width="11"/><circle cx="42" cy="42" r="${r}" fill="none" stroke="${c}" stroke-width="11" stroke-linecap="round" stroke-dasharray="${C*p/100} ${C}" transform="rotate(-90 42 42)"/><text x="42" y="47" text-anchor="middle" font-size="16" font-weight="700" fill="currentColor">${p}%</text></svg>`};
+const daysTo=s=>Math.max(0,Math.ceil((new Date(s)-new Date())/864e5));
+function renderAdmin(){
+ $('side').innerHTML=`<h3>Panel</h3>`+NAV.map(([k,n,ic])=>`<button class="si" data-av="${k}" aria-pressed="${U.av===k}">${ic}<span>${n}</span>${k==='overview'&&S.calls.length?`<span class="badge">${S.calls.length}</span>`:''}</button>`).join('');
+ const sc=$('aScroll'),v=U.av,n=S.items.length;
+ let h=`<div class="nav" id="aNav"><span class="st">${NAV.find(x=>x[0]===v)[1]}</span></div><h1 class="lt">${NAV.find(x=>x[0]===v)[1]}</h1>`;
+ if(v==='overview'){
+  const ing=S.items.filter(i=>i.ing.trim()).length,kc=S.items.filter(i=>has(i.kcal)).length,pi=n?Math.round(ing/n*100):100,pk=n?Math.round(kc/n*100):100;
+  const miss=S.items.filter(i=>!i.ing.trim()||!has(i.kcal));
+  h+=`<div class="kpis"><div class="kpi"><div><div class="num">${daysTo('2026-12-31T23:59:59+03:00')}</div><p>gün kaldı · içerik ve alerjen bilgisi için son tarih 31 Aralık 2026</p></div></div>
+  <div class="kpi">${ring(pi,'var(--green)')}<div><b>İçerik ve alerjen</b><p>${ing}/${n} ürün tamam</p></div></div>
+  <div class="kpi">${ring(pk,'var(--acc)')}<div><b>Kalori</b><p>${kc}/${n} ürün tamam · son tarih 31 Aralık 2027</p></div></div></div>
+  <p class="gf" style="margin:-10px 32px 22px">Tarihler aynı ilde 3'ten az şubesi olan işletmeler içindir.</p>
+  <p class="gh big">Masa çağrıları</p>
+  ${S.calls.length?`<div class="grp">${S.calls.map((c,ix)=>`<div class="row"><span class="grow"><b style="font-weight:600">Masa ${c.t} · ${c.type==='bill'?'Hesap istiyor':'Yeni sipariş'}</b><span class="sub" style="white-space:normal">${c.type==='bill'?'':esc(c.lines)}${c.note?' · Not: '+esc(c.note):''} · ${esc(c.at)}</span></span><button class="lnk b" data-act="done" data-ix="${ix}">Tamam</button></div>`).join('')}</div>`:`<div class="grp"><div class="row"><span class="grow" style="color:var(--l2)">Bekleyen çağrı yok. iPhone'dan sipariş göndermeyi deneyin.</span></div></div>`}
+  <p class="gh big">Eksik bilgisi olan ürünler</p>
+  ${miss.length?`<div class="grp">${miss.map(i=>`<button class="row rt" data-edit="${i.id}">${th(i)}<span class="grow"><b style="font-weight:500">${esc(i.name)}</b><span class="sub">${[!i.ing.trim()?'İçerik eksik':'',!has(i.kcal)?'Kalori eksik':''].filter(Boolean).join(' · ')}</span></span><span class="lnk" style="font-size:15px;min-height:0">Tamamla</span>${I.chev}</button>`).join('')}</div>`:`<div class="grp"><div class="row"><span class="grow" style="color:var(--green)">Tüm ürünler eksiksiz.</span></div></div>`}`;
+ } else if(v==='products'){
+  const q=U.aq.trim().toLocaleLowerCase('tr');
+  h+=`<div class="toolbar"><label class="sf">${I.search}<input id="aq" type="search" placeholder="Ürün ara" value="${esc(U.aq)}" aria-label="Ürün ara"></label><button class="btn" style="flex:none;min-height:38px;border-radius:10px;font-size:15px" data-act="new">Ürün ekle</button></div><div id="pList"></div>`;
+  sc.innerHTML=h;renderPList();navWatchA();return;
+ } else if(v==='tables'){
+  const W=S.tables.written,sel=Math.min(U.sel,S.tables.count);
+  h+=`<div class="grp"><div class="row"><span class="grow">Masa sayısı</span><div class="step"><button data-act="t-" aria-label="Azalt">−</button><b>${S.tables.count}</b><button data-act="t+" aria-label="Arttır">+</button></div></div><div class="row"><span class="grow">NFC etiketi yazılan</span><span class="val">${W.filter(x=>x<=S.tables.count).length}/${S.tables.count}</span></div></div>
+  <div class="tables">${Array.from({length:S.tables.count},(_,k)=>k+1).map(t=>`<button class="tc" data-sel="${t}" aria-pressed="${t===sel}"><b>Masa ${t}</b>${W.includes(t)?'<span class="pill g">NFC hazır</span>':'<span class="pill">Yazılmadı</span>'}</button>`).join('')}</div>
+  <p class="gh big">Masa ${sel} standı</p>
+  <div class="stand"><div><div class="no">${sel}</div><h4>Menü için telefonunuzu dokundurun</h4><p>ya da karekodu okutun</p><p style="margin-top:12px">${esc(S.cafe.name)} · Bu bilgilere karekod ile ulaşabilirsiniz.</p></div><svg class="qr" viewBox="0 0 25 25" shape-rendering="crispEdges" aria-label="Örnek karekod görseli">${qr(sel)}</svg></div>
+  <div style="display:flex;gap:10px;margin:0 16px 14px;flex-wrap:wrap"><button class="btn" data-act="write" data-t="${sel}">${W.includes(sel)?'Etiketi yeniden yaz':'NFC etiketine yaz'}</button><button class="btn gray" data-act="preview" data-t="${sel}">Bu masanın menüsünü aç</button></div>
+  <p class="demo" style="text-align:start;margin:0 32px 24px">Karekod görseli temsilidir. Gerçek üründe etiket, telefon standa dokundurularak yazılır. Her masa kendi adresini açar, böylece sipariş doğru masaya düşer.</p>`;
+ } else {
+  const c=S.cafe;
+  h+=`<p class="gh">İşletme</p><div class="grp">
+  ${[['name','İşletme adı'],['addr','Adres'],['wifi','Wi-Fi']].map(([k,n])=>`<label class="row"><span>${n}</span><input class="fi" data-cafe="${k}" value="${esc(c[k])}"></label>`).join('')}
+  <label class="row"><span>Açılış</span><input class="fi" type="time" data-cafe="open" value="${esc(c.open)}"></label><label class="row"><span>Kapanış</span><input class="fi" type="time" data-cafe="close" value="${esc(c.close)}"></label></div>
+  <p class="gh">Vurgu rengi</p><div class="grp"><div class="sws">${Object.entries(ACC).map(([k,[a]])=>`<button class="swc" style="background:${a}" data-acc="${k}" aria-pressed="${c.acc===k}" aria-label="${k}"></button>`).join('')}</div></div>
+  <p class="gf">Renk menüde ve standlarda kullanılır.</p>
+  <div class="grp"><button class="row" data-act="reset"><span class="grow" style="color:var(--red)">Demo verilerini sıfırla</span></button></div>`;
+ }
+ sc.innerHTML=h;navWatchA();
+}
+function navWatchA(){const sc=$('aScroll'),n=$('aNav');if(!n)return;const f=()=>n.classList.toggle('solid',sc.scrollTop>44);sc.onscroll=f;f()}
+function renderPList(){
+ const q=U.aq.trim().toLocaleLowerCase('tr');
+ $('pList').innerHTML=CATS.map(([k,n])=>{const g=S.items.filter(i=>i.cat===k&&(!q||i.name.toLocaleLowerCase('tr').includes(q)));if(!g.length)return'';
+  return `<p class="gh">${n.toLocaleUpperCase('tr')} · ${g.length}</p><div class="grp">${g.map(i=>`<div class="row rt">${th(i)}<button class="grow" style="text-align:start" data-edit="${i.id}"><b style="font-weight:500">${esc(i.name)}</b><span class="sub">${tl(i.price)} · ${has(i.kcal)?i.kcal+' kcal':'<span style="color:var(--red)">kalori eksik</span>'} · ${i.al.length?i.al.length+' alerjen':(i.ing?'alerjen yok':'<span style="color:var(--red)">içerik eksik</span>')}</span></button><input type="checkbox" class="sw" data-stock="${i.id}" ${i.out?'':'checked'} aria-label="${esc(i.name)} stokta"></div>`).join('')}</div>`}).join('')+'<p class="gf" style="margin-top:0">Anahtar kapalıysa ürün menüde "Tükendi" görünür.</p>'||'<div class="empty"><b>Ürün bulunamadı</b></div>';
+}
+function editor(id){
+ const i=id?S.items.find(x=>x.id==id):null;
+ U.edit=i?i.id:null;U.draft=i?JSON.parse(JSON.stringify(i)):it(0,'sicak','',0,'',null,'',[],{feat:false});
+ U.rows=[{p:0,g:250}];renderEditor();
+}
+function renderEditor(){
+ const d=U.draft;
+ openSheet('a',`<div class="sbar" style="border-bottom:.5px solid var(--sep)"><button class="lnk" data-close="a">Vazgeç</button><b>${U.edit?'Ürünü düzenle':'Yeni ürün'}</b><button class="lnk b" data-act="saveItem">Kaydet</button></div>
+ <div class="sbody" style="padding-top:18px">
+ <div style="display:flex;gap:14px;align-items:center;margin:0 16px 20px"><span class="th" style="width:72px;height:72px;border-radius:16px" id="eThumb">${thumb(d.shape,d.hue)}</span><div style="flex:1"><p class="gh" style="margin:0 0 6px">Görsel</p><div style="display:flex;gap:8px"><select class="fi" style="background:var(--bg2);border-radius:10px;padding:0 10px;min-height:38px;text-align:start;color:var(--l1)" data-f="shape" aria-label="Görsel şekli">${SHAPES.map(([k,n])=>`<option value="${k}"${d.shape===k?' selected':''}>${n}</option>`).join('')}</select><input type="range" min="0" max="360" value="${d.hue}" data-f="hue" aria-label="Görsel rengi" style="flex:1"></div></div></div>
+ <p class="gh">Genel</p><div class="grp">
+ <label class="row"><span>Ad</span><input class="fi" data-f="name" value="${esc(d.name)}" placeholder="Zorunlu"></label>
+ <label class="row"><span>Kategori</span><select class="fi" data-f="cat">${CATS.map(([k,n])=>`<option value="${k}"${d.cat===k?' selected':''}>${n}</option>`).join('')}</select></label>
+ <label class="row"><span>Fiyat (₺)</span><input class="fi" type="number" min="0" inputmode="decimal" data-f="price" value="${esc(d.price||'')}" placeholder="Zorunlu"></label>
+ <label class="row"><span>Porsiyon</span><input class="fi" data-f="por" value="${esc(d.por)}" placeholder="ör. 300 ml"></label>
+ <label class="row"><span class="grow">Önerilenlerde göster</span><input type="checkbox" class="sw" data-fb="feat" ${d.feat?'checked':''}></label></div>
+ <p class="gh">Bileşenler</p><div class="grp"><textarea class="fta" data-f="ing" placeholder="Virgülle ayırarak yazın" aria-label="Bileşenler">${esc(d.ing)}</textarea></div>
+ <p class="gh">Alerjenler · Türk Gıda Kodeksi'ndeki 14 grup</p><div class="grp"><div class="algrid" id="eAl">${AL.map(([k,n])=>`<button class="alc" data-al="${k}" aria-pressed="${d.al.includes(k)}">${n}</button>`).join('')}</div></div>
+ <p class="gh">Beyanlar</p><div class="grp">${[['vegan','Vegan'],['veg','Vejetaryen'],['alc','Alkol içerir'],['pork','Domuz kaynaklı bileşen içerir']].map(([k,n])=>`<label class="row"><span class="grow">${n}</span><input type="checkbox" class="sw" data-fb="${k}" ${d[k]?'checked':''}></label>`).join('')}</div>
+ <p class="gh">Enerji</p><div class="grp"><label class="row"><span>Porsiyon başına kcal</span><input class="fi" type="number" min="0" inputmode="numeric" data-f="kcal" id="eK" value="${has(d.kcal)?d.kcal:''}" placeholder="Girilmedi"></label></div>
+ <p class="gh">Tariften hesapla</p><div class="grp" id="calc"></div>
+ <p class="gf">Değerler 100 g / 100 ml için genel referanstır. Menüye koymadan önce bir gıda mühendisine ya da diyetisyene doğrulatın; beyan işletmenindir.</p>
+ ${U.edit?'<div class="grp"><button class="row" data-act="delItem"><span class="grow" style="color:var(--red);text-align:center">Ürünü sil</span></button></div>':''}
+ <p class="gh" id="eErr" style="color:var(--red)"></p></div>`);
+ renderCalc();
+}
+const calcTot=()=>Math.round(U.rows.reduce((s,r)=>s+PRE[r.p][1]*(+r.g||0)/100,0));
+function renderCalc(){
+ $('calc').innerHTML=U.rows.map((r,ix)=>`<div class="cr"><select data-cp="${ix}" aria-label="Malzeme">${PRE.map(([n,k],j)=>`<option value="${j}"${j==r.p?' selected':''}>${n}</option>`).join('')}</select><input type="number" min="0" inputmode="numeric" data-cg="${ix}" value="${r.g}" aria-label="Gram ya da ml"><span data-ck="${ix}">${Math.round(PRE[r.p][1]*r.g/100)} kcal</span><button data-cx="${ix}" aria-label="Satırı sil">−</button></div>`).join('')+
+ `<div class="row"><button class="lnk" style="font-size:16px" data-act="cAdd">Malzeme ekle</button><span class="grow"></span><b id="cTot">${calcTot()} kcal</b><button class="lnk b" style="font-size:16px" data-act="cUse">Kullan</button></div>`;
+}
+function qr(seed){
+ let s=0x9e37+seed*7919,r='<rect width="25" height="25" fill="#fff"/>';const rnd=()=>(s=(s*1103515245+12345)&0x7fffffff)/0x7fffffff;
+ const fin=(x,y)=>x<9&&y<9||x>15&&y<9||x<9&&y>15;
+ for(let y=1;y<24;y++)for(let x=1;x<24;x++)if(!fin(x,y)&&rnd()>.52)r+=`<rect x="${x}" y="${y}" width="1" height="1" fill="#1c1c1e"/>`;
+ for(const[x,y]of[[1,1],[17,1],[1,17]])r+=`<rect x="${x}" y="${y}" width="7" height="7" rx="1.4" fill="#1c1c1e"/><rect x="${x+1}" y="${y+1}" width="5" height="5" rx=".8" fill="#fff"/><rect x="${x+2}" y="${y+2}" width="3" height="3" rx=".6" fill="#1c1c1e"/>`;
+ return r;
+}
+let tt;function toast(m,undo){$('tMsg').textContent=m;U.undo=undo||null;$('tBtn').style.display=undo?'':'none';$('toast').classList.add('on');clearTimeout(tt);tt=setTimeout(()=>$('toast').classList.remove('on'),4200)}
+function applyAcc(){const[a,b]=ACC[S.cafe.acc]||ACC.orange;document.documentElement.style.setProperty('--acc',`light-dark(${a},${b})`)}
+const all=()=>{renderPhone();renderAdmin()};
+const now=()=>new Date().toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'});
+
+/* ---------- olaylar ---------- */
+document.addEventListener('click',e=>{
+ const sh=e.target.classList?.contains('sheet')?e.target:null;
+ if(sh){sh.classList.remove('on');return}
+ const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(d.close){closeSheet(d.close);return}
+ if(d.tab){U.tab=d.tab;renderPhone();$('pScroll').scrollTop=0;return}
+ if(d.cat){U.cat=d.cat;renderCats();renderList();return}
+ if(d.open){detail(+d.open);return}
+ if(d.av){U.av=d.av;renderAdmin();$('aScroll').scrollTop=0;return}
+ if(d.edit){editor(+d.edit);return}
+ if(d.sel){U.sel=+d.sel;renderAdmin();return}
+ if(d.acc){S.cafe.acc=d.acc;save();applyAcc();renderAdmin();return}
+ if(d.al){const a=U.draft.al,k=d.al;a.includes(k)?a.splice(a.indexOf(k),1):a.push(k);b.setAttribute('aria-pressed',a.includes(k));return}
+ if(d.cx){U.rows.splice(+d.cx,1);renderCalc();return}
+ const A=d.act;
+ if(A==='filters')filterSheet();
+ else if(A==='clearF'){U.avoid.clear();U.diet={vegan:false,veg:false,gf:false};U.maxK=800;if($('pSheet').classList.contains('on'))filterSheet();renderPhone()}
+ else if(A==='q-'||A==='q+'){qty=Math.max(1,Math.min(20,qty+(A==='q+'?1:-1)));$('qn').textContent=qty;const i=S.items.find(x=>x.id==$('addBtn').dataset.id);$('addBtn').textContent='Siparişe ekle · '+tl(i.price*qty)}
+ else if(A==='add'){U.cart[d.id]=(U.cart[d.id]||0)+qty;closeSheet('p');renderPhone();toast(qty+' × '+S.items.find(x=>x.id==d.id).name+' siparişe eklendi')}
+ else if(A==='inc'||A==='dec'){U.cart[d.id]=(U.cart[d.id]||0)+(A==='inc'?1:-1);if(U.cart[d.id]<=0)delete U.cart[d.id];renderPhone()}
+ else if(A==='send'){const lines=Object.entries(U.cart).map(([id,q])=>q+'× '+(S.items.find(i=>i.id==id)?.name||'')).join(', ');S.calls.unshift({t:U.table,type:'order',lines,note:U.note,at:now()});U.cart={};U.note='';save();all();toast('Sipariş gönderildi. Garson masanıza geliyor.')}
+ else if(A==='bill'){S.calls.unshift({t:U.table,type:'bill',lines:'',note:'',at:now()});save();renderAdmin();toast('Hesap istendi.')}
+ else if(A==='done'){S.calls.splice(+d.ix,1);save();renderAdmin()}
+ else if(A==='new')editor(null);
+ else if(A==='cAdd'){U.rows.push({p:3,g:10});renderCalc()}
+ else if(A==='cUse'){U.draft.kcal=calcTot();$('eK').value=U.draft.kcal}
+ else if(A==='saveItem'){
+  const dr=U.draft;dr.name=dr.name.trim();dr.price=parseFloat(dr.price);dr.kcal=has(dr.kcal)&&String(dr.kcal).trim()!==''?Math.round(+dr.kcal):null;dr.ing=dr.ing.trim();dr.por=dr.por.trim()||'1 porsiyon';
+  if(!dr.name||!(dr.price>=0)){$('eErr').textContent='Ad ve fiyat zorunlu.';$('eErr').scrollIntoView({block:'nearest'});return}
+  if(dr.vegan)dr.veg=true;
+  if(U.edit){Object.assign(S.items.find(i=>i.id===U.edit),dr);toast(dr.name+' güncellendi')}else{dr.id=Math.max(0,...S.items.map(i=>i.id))+1;S.items.push(dr);toast(dr.name+' menüye eklendi')}
+  save();closeSheet('a');all();
+ }
+ else if(A==='delItem'){const ix=S.items.findIndex(i=>i.id===U.edit),x=S.items[ix];S.items.splice(ix,1);save();closeSheet('a');all();toast(x.name+' silindi',()=>{S.items.splice(ix,0,x);save();all()})}
+ else if(A==='t-'||A==='t+'){S.tables.count=Math.max(1,Math.min(40,S.tables.count+(A==='t+'?1:-1)));save();renderAdmin()}
+ else if(A==='write'){const t=+d.t;if(!S.tables.written.includes(t))S.tables.written.push(t);save();renderAdmin();toast('Demo: Masa '+t+' etiketi yazıldı')}
+ else if(A==='preview'){U.table=+d.t;U.tab='menu';renderPhone();setView(false);toast('iPhone\'da Masa '+U.table+' menüsü açıldı')}
+ else if(A==='reset'){const old=JSON.stringify(S);S=JSON.parse(JSON.stringify(SEED));U.cart={};save();applyAcc();all();toast('Demo verileri sıfırlandı',()=>{S=JSON.parse(old);save();applyAcc();all()})}
+});
+document.addEventListener('input',e=>{
+ const t=e.target,d=t.dataset;
+ if(t.id==='q'){U.q=t.value;renderList()}
+ else if(t.id==='aq'){U.aq=t.value;renderPList()}
+ else if(t.id==='note')U.note=t.value;
+ else if(t.id==='maxK'){U.maxK=+t.value;$('maxKv').textContent=U.maxK>=800?'Sınırsız':U.maxK+' kcal';renderPhone()}
+ else if(d.f){U.draft[d.f]=d.f==='hue'?+t.value:t.value;if(d.f==='hue'||d.f==='shape')$('eThumb').innerHTML=thumb(U.draft.shape,U.draft.hue)}
+ else if(d.cafe){S.cafe[d.cafe]=t.value;save();renderPhone()}
+ else if(d.cp!==undefined||d.cg!==undefined){const ix=+(d.cp??d.cg);if(d.cp!==undefined)U.rows[ix].p=+t.value;else U.rows[ix].g=+t.value||0;const r=U.rows[ix];document.querySelector(`[data-ck="${ix}"]`).textContent=Math.round(PRE[r.p][1]*r.g/100)+' kcal';$('cTot').textContent=calcTot()+' kcal'}
+});
+document.addEventListener('change',e=>{
+ const t=e.target,d=t.dataset;
+ if(d.diet){U.diet[d.diet]=t.checked;renderPhone()}
+ else if(d.avoid){t.checked?U.avoid.add(d.avoid):U.avoid.delete(d.avoid);renderPhone()}
+ else if(d.fb){U.draft[d.fb]=t.checked}
+ else if(d.stock){const i=S.items.find(x=>x.id==d.stock);i.out=!t.checked;save();renderPhone();toast(i.name+(i.out?' tükendi olarak işaretlendi':' yeniden satışta'))}
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeSheet('p');closeSheet('a')}});
+$('tBtn').onclick=()=>{U.undo?.();$('toast').classList.remove('on')};
+const setView=a=>{document.body.classList.toggle('va',a);$('vPhone').setAttribute('aria-pressed',!a);$('vPad').setAttribute('aria-pressed',a)};
+$('vPhone').onclick=()=>setView(false);$('vPad').onclick=()=>setView(true);
+applyAcc();all();
+}
+</script>
+</body>
+</html>
