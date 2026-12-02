@@ -274,8 +274,8 @@ select.fi{appearance:none;-webkit-appearance:none;cursor:pointer;text-align-last
 #phone .pairs .fc{width:150px;height:190px}
 
 .pip{display:none;position:absolute;right:14px;bottom:14px;z-index:20;width:154px;height:298px;border-radius:26px;padding:6px;background:#1d1d1f;box-shadow:0 18px 40px -12px rgba(0,0,0,.5);overflow:hidden;cursor:pointer}
-.pip span{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);background:rgba(0,0,0,.72);color:#fff;font-size:11px;font-weight:600;padding:3px 10px;border-radius:999px;white-space:nowrap}
-#pvHost{width:390px;height:786px;transform:scale(.364);transform-origin:top left;pointer-events:none;border-radius:56px;overflow:hidden}
+.pip>span{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);background:rgba(0,0,0,.72);color:#fff;font-size:11px;font-weight:600;padding:3px 10px;border-radius:999px;white-space:nowrap}
+#pvHost{text-align:start;width:390px;height:786px;transform:scale(.364);transform-origin:top left;pointer-events:none;border-radius:56px;overflow:hidden}
 #pvHost .scr{border-radius:56px}
 #main.pv .pip{display:block}
 #main.pv .scroll{padding-bottom:330px}
@@ -285,6 +285,11 @@ select.fi{appearance:none;-webkit-appearance:none;cursor:pointer;text-align-last
 .cvr{margin:0 16px 14px;height:160px;border-radius:var(--t-r);overflow:hidden;background:var(--fill)}
 .hb.has{padding-top:170px}
 .hb.has .pat{display:none}
+#phone.hfx-fxd .hb .hbov{background:linear-gradient(180deg,rgba(0,0,0,.28) 0%,transparent 30%,transparent 45%,rgba(0,0,0,.7) 100%)}
+#phone.hfx-fxn .hb .hbov{display:none}
+#phone.hfx-fxd .hb.has,#phone.hfx-fxn .hb.has{color:#fff}
+#phone.hfx-fxn .hb.has h1,#phone.hfx-fxn .hb.has p{text-shadow:0 1px 3px rgba(0,0,0,.55),0 0 20px rgba(0,0,0,.4)}
+#phone.hfx-fxd .hb.has .chip,#phone.hfx-fxn .hb.has .chip{background:rgba(0,0,0,.38);color:#fff;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
 .hb .hbov{position:absolute;inset:0;background:linear-gradient(180deg,color-mix(in srgb,var(--t-ban) 10%,transparent) 0%,color-mix(in srgb,var(--t-ban) 55%,transparent) 45%,var(--t-ban) 92%)}
 #phone .fc{width:200px;height:250px;position:relative;box-shadow:none}
 #phone .fc .th{position:absolute;inset:0;width:100%;height:100%;border-radius:0}
@@ -463,7 +468,7 @@ function applyTheme(){const T0=S.theme,p=document.getElementById('phone');if(!p|
  const v={'--t-bg':T.bg,'--t-card':T.card,'--t-ink':T.ink,'--t-acc':T.acc,'--t-on':T.on,'--t-ban':T0.acc,'--t-banon':T0.on,'--t-r':(+T.r||0)+'px','--t-hf':F.css,'--t-hw':F.w,'--t-bf':B.css,'--t-tt':T.upper?'uppercase':'none','--t-ls':T.upper?'.03em':'-.01em'};
  for(const k in v)p.style.setProperty(k,v[k]);
  p.style.colorScheme=lum(T.bg)<.3?'dark':'light';
- p.className='scr lay-'+T.layout+' nav-'+T.nav+(T.img&&T.photoMode!=='cat'?'':' noimg')+(T.photoMode==='cat'?' pcat':'')+(T.big?' bigtext':'')+(lum(T.bg)<.3?' isdark':'');}
+ p.className='scr lay-'+T.layout+' nav-'+T.nav+(T.img&&T.photoMode!=='cat'?'':' noimg')+(T.photoMode==='cat'?' pcat':'')+(T.big?' bigtext':'')+(lum(T.bg)<.3?' isdark':'')+' hfx-'+(T.hfx||'fxc');}
 const pr=n=>S.theme&&S.theme.price==='tl'?Number(n||0).toLocaleString('tr-TR')+' TL':tl(n);
 const CSH={kahvalti:['plate',30],sicak:['cup',28],soguk:['glass',52],tatli:['cake',38],atis:['plate',95]};
 const catIco=k=>k==='all'?'<span class="ci all"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="4" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.6"/></svg></span>':(()=>{const r=S.items.find(x=>x.cat===k&&(okPh(x.photo)||okImg(x.img)));return `<span class="ci">${r?pic(r,160):thumb(...(CSH[k]||['plate',30]))}</span>`})();
@@ -480,8 +485,8 @@ function block(g){const L=S.theme.layout;
  return `<div class="grp">${g.map(i=>`<button class="row rt${i.out?' out':''}" data-open="${i.id}">${th(i)}<span class="grow"><b style="font-weight:500">${esc(i.name)}</b><span class="sub">${i.ing?esc(i.ing):'İçerik bilgisi eklenmedi'}</span>${tags(i)}</span><span class="price">${i.out?'<span class="val">Tükendi</span>':pp(i)}</span></button>`).join('')}</div>`;}
 const MODES=[['auto','Telefona göre'],['light','Hep açık'],['dark','Hep koyu']];
 const PMODES=[['item','Her ürüne'],['cat','Kategoriye']];
-const LAY=[['list','Liste'],['grid','Izgara'],['big','Büyük kart'],['compact','Klasik']],HERO=[['card','Kart'],['banner','Afiş'],['minimal','Sade']],NAVS=[['pill','Hap'],['line','Çizgi'],['icon','Görselli']];
-const OI={list:'<svg viewBox="0 0 54 40" fill="currentColor"><rect x="2" y="3" width="10" height="10" rx="2"/><rect x="16" y="5" width="34" height="3" rx="1.5"/><rect x="16" y="10" width="22" height="2" rx="1" opacity=".5"/><rect x="2" y="16" width="10" height="10" rx="2"/><rect x="16" y="18" width="34" height="3" rx="1.5"/><rect x="16" y="23" width="22" height="2" rx="1" opacity=".5"/><rect x="2" y="29" width="10" height="10" rx="2"/><rect x="16" y="31" width="34" height="3" rx="1.5"/></svg>',
+const LAY=[['list','Liste'],['grid','Izgara'],['big','Büyük kart'],['compact','Klasik']],HERO=[['card','Kart'],['banner','Afiş'],['minimal','Sade']],HFX=[['fxc','Renkli'],['fxd','Koyu'],['fxn','Yok']],NAVS=[['pill','Hap'],['line','Çizgi'],['icon','Görselli']];
+const OI={fxc:'<svg viewBox="0 0 54 40"><rect x="3" y="4" width="48" height="32" rx="5" fill="#9aa5b1"/><circle cx="16" cy="14" r="5" fill="#fff" opacity=".8"/><path d="M3 30l14-11 10 8 9-6 15 10v0a5 5 0 0 1-5 5H8a5 5 0 0 1-5-5z" fill="#5b6b78"/><rect x="3" y="4" width="48" height="32" rx="5" fill="currentColor" opacity=".55"/></svg>',fxd:'<svg viewBox="0 0 54 40"><rect x="3" y="4" width="48" height="32" rx="5" fill="#9aa5b1"/><circle cx="16" cy="14" r="5" fill="#fff" opacity=".8"/><path d="M3 30l14-11 10 8 9-6 15 10v0a5 5 0 0 1-5 5H8a5 5 0 0 1-5-5z" fill="#5b6b78"/><defs><linearGradient id="fxg" x1="0" y1="0" x2="0" y2="1"><stop offset=".35" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".7"/></linearGradient></defs><rect x="3" y="4" width="48" height="32" rx="5" fill="url(#fxg)"/></svg>',fxn:'<svg viewBox="0 0 54 40"><rect x="3" y="4" width="48" height="32" rx="5" fill="#9aa5b1"/><circle cx="16" cy="14" r="5" fill="#fff" opacity=".8"/><path d="M3 30l14-11 10 8 9-6 15 10v0a5 5 0 0 1-5 5H8a5 5 0 0 1-5-5z" fill="#5b6b78"/></svg>',list:'<svg viewBox="0 0 54 40" fill="currentColor"><rect x="2" y="3" width="10" height="10" rx="2"/><rect x="16" y="5" width="34" height="3" rx="1.5"/><rect x="16" y="10" width="22" height="2" rx="1" opacity=".5"/><rect x="2" y="16" width="10" height="10" rx="2"/><rect x="16" y="18" width="34" height="3" rx="1.5"/><rect x="16" y="23" width="22" height="2" rx="1" opacity=".5"/><rect x="2" y="29" width="10" height="10" rx="2"/><rect x="16" y="31" width="34" height="3" rx="1.5"/></svg>',
 auto:'<svg viewBox="0 0 54 40"><rect x="8" y="4" width="38" height="32" rx="5" fill="currentColor" opacity=".25"/><path d="M27 4h14a5 5 0 0 1 5 5v22a5 5 0 0 1-5 5H27z" fill="currentColor"/></svg>',
 light:'<svg viewBox="0 0 54 40" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><circle cx="27" cy="20" r="7"/><path d="M27 4v4M27 32v4M11 20h4M39 20h4M15.7 8.7l2.8 2.8M35.5 28.5l2.8 2.8M15.7 31.3l2.8-2.8M35.5 11.5l2.8-2.8"/></svg>',
 dark:'<svg viewBox="0 0 54 40" fill="currentColor"><path d="M36 26A13 13 0 0 1 22 8a13 13 0 1 0 14 18z"/></svg>',
@@ -496,7 +501,7 @@ minimal:'<svg viewBox="0 0 54 40" fill="currentColor"><circle cx="27" cy="8" r="
 pill:'<svg viewBox="0 0 54 40" fill="currentColor"><rect x="2" y="14" width="16" height="11" rx="5.5"/><rect x="21" y="14" width="16" height="11" rx="5.5" opacity=".35"/><rect x="40" y="14" width="14" height="11" rx="5.5" opacity=".35"/></svg>',
 line:'<svg viewBox="0 0 54 40" fill="currentColor"><rect x="3" y="15" width="12" height="3" rx="1.5"/><rect x="3" y="24" width="12" height="2.5"/><rect x="21" y="15" width="12" height="3" rx="1.5" opacity=".4"/><rect x="39" y="15" width="12" height="3" rx="1.5" opacity=".4"/><rect x="0" y="27" width="54" height="1" opacity=".3"/></svg>',
 icon:'<svg viewBox="0 0 54 40" fill="currentColor"><rect x="3" y="6" width="13" height="13" rx="4"/><rect x="21" y="6" width="13" height="13" rx="4" opacity=".4"/><rect x="39" y="6" width="13" height="13" rx="4" opacity=".4"/><rect x="4" y="24" width="11" height="2.5" rx="1"/><rect x="22" y="24" width="11" height="2.5" rx="1" opacity=".4"/><rect x="40" y="24" width="11" height="2.5" rx="1" opacity=".4"/></svg>'};
-const opts=(key,list)=>`<div class="opts">${list.map(([k,n])=>`<button class="opt" data-tset="${key}" data-val="${k}" aria-pressed="${(S.theme[key]||(key==='mode'?'auto':key==='photoMode'?'item':''))===k}">${OI[k]}${n}</button>`).join('')}</div>`;
+const opts=(key,list)=>`<div class="opts">${list.map(([k,n])=>`<button class="opt" data-tset="${key}" data-val="${k}" aria-pressed="${(S.theme[key]||(key==='mode'?'auto':key==='photoMode'?'item':key==='hfx'?'fxc':''))===k}">${OI[k]}${n}</button>`).join('')}</div>`;
 function designView(){const T=S.theme,cur=PRESETS[T.id]||PRESETS.yesil;
  const fo=k=>Object.keys(FONTS).map(f=>`<option value="${f}"${T[k]===f?' selected':''}>${f}</option>`).join('');
  return `<div class="narrow" style="margin:0 16px 18px"><button class="btn" style="width:100%" data-act="peek">iPhone'da önizle</button></div>
@@ -504,7 +509,7 @@ function designView(){const T=S.theme,cur=PRESETS[T.id]||PRESETS.yesil;
  <p class="gh">Karanlık mod</p><div class="grp">${opts('mode',MODES)}</div><p class="gf">Müşteri menünün sağ üstündeki ay simgesiyle de kendisi değiştirebilir.</p>
  <p class="gh">Ürün düzeni</p><div class="grp">${opts('layout',LAY)}</div>
  <p class="gh">Fotoğraflar</p><div class="grp">${opts('photoMode',PMODES)}</div><p class="gf">Kategoriye seçilirse her kategorinin başında 1–4 büyük fotoğraf görünür, ürünler fotoğrafsız listelenir. Fotoğraflar Ürünler > Kategoriler bölümünden eklenir.</p>
- <p class="gh">Kapak</p><div class="grp">${opts('hero',HERO)}</div>
+ <p class="gh">Kapak</p><div class="grp">${opts('hero',HERO)}</div>${T.hero==='banner'?`<p class="gh">Kapak fotoğrafı efekti</p><div class="grp">${opts('hfx',HFX)}</div><p class="gf">Renkli: fotoğrafı temanın rengiyle boyar. Koyu: sadece yazının arkasını hafifçe karartır. Yok: fotoğraf olduğu gibi görünür.</p>`:''}
  <p class="gh">Kategori menüsü</p><div class="grp">${opts('nav',NAVS)}</div>
  <p class="gh">Yazı</p><div class="grp">
   <label class="row"><span>Başlık yazı tipi</span><select class="fi" data-tk="hf">${fo('hf')}</select></label>
