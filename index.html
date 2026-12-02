@@ -2,8 +2,8 @@
 <html lang="tr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>UNIQ Menü · NFC dijital menü</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#ffffff">
+<title>Menü</title>
 <meta name="description" content="Kafe ve restoranlar için NFC ve karekodlu dijital menü. İçerik, alerjen ve kalori bilgisi yönetmeliğe uygun, tek panelden yönetilir.">
 <meta property="og:title" content="UNIQ Menü · NFC dijital menü">
 <meta property="og:description" content="Masaya dokun, menü açılsın. İçerik, alerjen ve kalori bilgisi tek yerde.">
@@ -380,41 +380,25 @@ input[type=color]{width:44px;height:30px;border:0;padding:0;background:none;curs
 @media(max-width:760px){.pad{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}.side{display:flex;gap:6px;overflow-x:auto;padding:10px 12px;border-inline-end:0;border-bottom:.5px solid var(--sep);scrollbar-width:none}.side h3{display:none}.si{width:auto;flex:none;white-space:nowrap;padding:7px 12px}.si .badge{margin-inline-start:4px}.stand{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){.hero{padding:28px 20px 18px}.stage{padding:0 0 0}.dev{padding:0;border-radius:0;box-shadow:none;background:none}.dev-phone,.dev-pad{width:100%;height:calc(100dvh - 57px)}.scr,.dev-pad .scr{border-radius:0}.cap{display:none}.toast{bottom:100px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* müşteri menüsü: tam ekran */
+body[data-mode=menu]{background:transparent}
+.m-app{position:relative;max-width:520px;height:100vh;height:100dvh;margin:0 auto}
+.m-app .scr{border-radius:0;opacity:0;transition:opacity .25s}
+body.ready .m-app .scr{opacity:1}
+@media(min-width:560px){.m-app{box-shadow:0 0 0 .5px rgba(127,127,127,.25),0 30px 80px -30px rgba(0,0,0,.35)}}
+body[data-mode=menu] .tabbar{padding-bottom:max(12px,env(safe-area-inset-bottom))}
+body[data-mode=menu] .scroll{padding-top:env(safe-area-inset-top)}
+
 </style>
 </head>
-<body>
-<div class="brand"><a href="#"><img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='15' fill='%23ff9500'/%3E%3Cpath d='M20 18v16a12 12 0 0 0 24 0V18' fill='none' stroke='white' stroke-width='7' stroke-linecap='round'/%3E%3C/svg%3E" alt="">UNIQ Menü</a><span>Bir UNIQ Games ürünü</span></div>
-<header class="hero">
-  <span class="eyebrow">NFC ve karekodlu dijital menü</span>
-  <h1>Menünüz yönetmeliğe hazır: içerik, alerjen ve kalori tek dokunuşta</h1>
-  <p>Müşteri masadaki standa telefonunu dokundurur, menü açılır. 12 hazır tema, karanlık mod, dört ürün düzeni ve 12 yazı tipiyle menü kafenin kendi markası gibi görünür. Hepsi iPad'deki panelden tek dokunuşla değişir.</p>
-</header>
-<div class="switch"><div class="seg" role="group" aria-label="Görünüm"><button id="vPhone" aria-pressed="true">Müşteri · iPhone</button><button id="vPad" aria-pressed="false">İşletme · iPad</button></div></div>
-
-<main class="stage">
-  <div class="w-phone">
-    <div class="dev dev-phone"><div class="scr" id="phone">
+<body data-mode="menu">
+<main class="m-app"><div class="scr" id="phone">
       <div class="scroll" id="pScroll"></div>
       <nav class="tabbar" id="tabbar" aria-label="Sekmeler"></nav>
       <div class="sheet" id="pSheet" role="dialog" aria-modal="true"><div class="panel" id="pPanel"></div></div>
-    </div></div>
-    <p class="cap">Müşterinin gördüğü</p>
-  </div>
-  <div class="w-pad" style="flex:1;max-width:900px">
-    <div class="dev dev-pad"><div class="scr"><div class="pad">
-      <aside class="side" id="side"></aside>
-      <section class="main" id="main">
-        <div class="scroll" id="aScroll"></div>
-        <button class="pip" id="pip" data-act="peek" aria-label="Önizlemeyi büyüt"><div id="pvHost"></div><span>Canlı önizleme</span></button>
-        <div class="sheet" id="aSheet" role="dialog" aria-modal="true"><div class="panel" id="aPanel"></div></div>
-      </section>
-    </div></div></div>
-    <p class="cap">İşletmenin gördüğü</p>
-  </div>
-</main>
-<footer class="foot"><b>UNIQ Menü</b> · Biga, Çanakkale<br>Demodaki "UNIQ Cafe" örnek bir işletmedir, ürün ve kalori değerleri örnektir.<br>© 2026 UNIQ Games</footer>
+    </div></main>
 <div class="toast" id="toast" role="status"><span id="tMsg"></span><button id="tBtn">Geri al</button></div>
-
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -557,11 +541,21 @@ SEED.cats=CATS.map(([id,name])=>({id,name,desc:CAT_DESC[id]||''}));
 SEED.items.forEach(i=>{if(PHOTOS[i.id])i.photo='https://images.unsplash.com/photo-'+PHOTOS[i.id]});
 SEED.cafe.cover='https://images.unsplash.com/photo-1554118811-1e0d58224f24';
 const KEY='uniqmenu-demo-v6';
-let S;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
-if(!S||!Array.isArray(S.items))S=JSON.parse(JSON.stringify(SEED));
-if(!S.theme)S.theme={id:'yesil',...PRESETS.yesil};
-if(!Array.isArray(S.cats)||!S.cats.length)S.cats=JSON.parse(JSON.stringify(SEED.cats));
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast&&toast('Tarayıcı hafızası doldu, bazı fotoğrafları kaldırın')}};
+const MODE=document.body.dataset.mode||'demo';
+const norm=x=>{if(!x||!Array.isArray(x.items))x=JSON.parse(JSON.stringify(SEED));if(!x.theme)x.theme={id:'yesil',...PRESETS.yesil};if(!Array.isArray(x.cats)||!x.cats.length)x.cats=JSON.parse(JSON.stringify(SEED.cats));if(!x.cafe)x.cafe=JSON.parse(JSON.stringify(SEED.cafe));return x};
+let S=null;if(MODE==='demo'){try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}}S=norm(S);
+let sT=null,sBusy=false,sAgain=false;
+const syncMsg=(t,c)=>{const e=document.getElementById('sync');if(e){e.textContent=t;e.dataset.st=c||''}};
+const push=async()=>{if(sBusy){sAgain=true;return}sBusy=true;syncMsg('Kaydediliyor…','busy');
+ try{const r=await fetch('/api/menu',{method:'PUT',headers:{'content-type':'application/json',authorization:'Bearer '+(sessionStorage.getItem('uqpw')||'')},body:JSON.stringify(S)});
+  if(r.status===401){syncMsg('Oturum kapandı','err');showLogin('Oturum süresi doldu, şifreyi tekrar girin');}
+  else if(!r.ok){syncMsg('Kaydedilemedi','err');toast('Kaydedilemedi: '+(await r.text()).slice(0,80))}
+  else syncMsg('Kaydedildi · müşteriler görüyor','ok')}
+ catch(e){syncMsg('Bağlantı yok, tekrar denenecek','err');sAgain=true;setTimeout(push,4000)}
+ sBusy=false;if(sAgain){sAgain=false;push()}};
+const save=()=>{if(MODE==='demo'){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast&&toast('Tarayıcı hafızası doldu, bazı fotoğrafları kaldırın')}return}
+ if(MODE!=='admin')return;syncMsg('Kaydedilmedi…','busy');clearTimeout(sT);sT=setTimeout(push,700)};
+addEventListener('beforeunload',e=>{if(MODE==='admin'&&(sT&&document.getElementById('sync')?.dataset.st==='busy')){e.preventDefault();e.returnValue=''}});
 const U={tab:'menu',cat:'all',q:'',avoid:new Set(),diet:{vegan:false,veg:false,gf:false},maxK:800,cart:{},note:'',table:4,av:'overview',aq:'',edit:null,draft:null,rows:[],sel:4,undo:null};
 
 /* ikonlar */
@@ -705,7 +699,9 @@ const NAV=[['overview','Genel bakış',I.gauge],['products','Ürünler',I.list],
 const ring=(p,c)=>{const r=34,C=2*Math.PI*r;return `<svg class="ring" viewBox="0 0 84 84"><circle cx="42" cy="42" r="${r}" fill="none" stroke="${c}" stroke-opacity=".2" stroke-width="11"/><circle cx="42" cy="42" r="${r}" fill="none" stroke="${c}" stroke-width="11" stroke-linecap="round" stroke-dasharray="${C*p/100} ${C}" transform="rotate(-90 42 42)"/><text x="42" y="47" text-anchor="middle" font-size="16" font-weight="700" fill="currentColor">${p}%</text></svg>`};
 const daysTo=s=>Math.max(0,Math.ceil((new Date(s)-new Date())/864e5));
 function renderAdmin(){
- $('side').innerHTML=`<h3>Panel</h3>`+NAV.map(([k,n,ic])=>`<button class="si" data-av="${k}" aria-pressed="${U.av===k}">${ic}<span>${n}</span></button>`).join('');
+ if(!$('side'))return;
+ const keepSync=document.getElementById('sync');const sv=keepSync?[keepSync.textContent,keepSync.dataset.st]:['Tüm değişiklikler kayıtlı','ok'];
+ $('side').innerHTML=`<h3>Panel</h3>`+NAV.map(([k,n,ic])=>`<button class="si" data-av="${k}" aria-pressed="${U.av===k}">${ic}<span>${n}</span></button>`).join('')+(MODE==='admin'?`<div class="afoot"><p id="sync" data-st="${sv[1]}">${sv[0]}</p><button class="si" data-act="openMenu">${I.list}<span>Menüyü aç</span></button><button class="si" data-act="logout">${I.gear}<span>Çıkış yap</span></button></div>`:'');
  const sc=$('aScroll'),v=U.av,n=S.items.length;
  let h=`<div class="nav" id="aNav"><span class="st">${NAV.find(x=>x[0]===v)[1]}</span></div><h1 class="lt">${NAV.find(x=>x[0]===v)[1]}</h1>`;
  if(v==='overview'){
@@ -855,7 +851,9 @@ document.addEventListener('click',e=>{
  else if(A==='wifi'){const pw=S.cafe.wifipw||'';try{navigator.clipboard.writeText(pw).then(()=>toast('Wi-Fi şifresi kopyalandı'),()=>toast('Wi-Fi şifresi: '+pw))}catch(e){toast('Wi-Fi şifresi: '+pw)}}
  else if(A==='rmCover'){delete S.cafe.coverImg;save();renderPhone();renderAdmin()}
  else if(A==='rmPhoto'){delete U.draft.img;renderEditor()}
- else if(A==='peek'){setView(false);toast('Tasarım değişiklikleri burada görünüyor')}
+ else if(A==='peek'){if(MODE==='admin')open('/','_blank');else{setView(false);toast('Tasarım değişiklikleri burada görünüyor')}}
+ else if(A==='openMenu'){open('/','_blank')}
+ else if(A==='logout'){sessionStorage.removeItem('uqpw');location.reload()}
  else if(A==='cAdd'){U.rows.push({p:3,g:10});renderCalc()}
  else if(A==='cUse'){U.draft.kcal=calcTot();$('eK').value=U.draft.kcal}
  else if(A==='saveItem'){
@@ -903,9 +901,23 @@ document.addEventListener('change',e=>{
 });
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeSheet('p');closeSheet('a')}if((e.key==='Enter'||e.key===' ')&&e.target.matches?.('div[data-open]')){e.preventDefault();detail(+e.target.dataset.open)}});
 $('tBtn').onclick=()=>{U.undo?.();$('toast').classList.remove('on')};
-const setView=a=>{document.body.classList.toggle('va',a);$('vPhone').setAttribute('aria-pressed',!a);$('vPad').setAttribute('aria-pressed',a)};
-$('vPhone').onclick=()=>setView(false);$('vPad').onclick=()=>setView(true);
-applyAcc();all();
+const setView=a=>{if(!$('vPhone'))return;document.body.classList.toggle('va',a);$('vPhone').setAttribute('aria-pressed',!a);$('vPad').setAttribute('aria-pressed',a)};
+if($('vPhone')){$('vPhone').onclick=()=>setView(false);$('vPad').onclick=()=>setView(true)}
+const paintBg=()=>{if(MODE!=='menu')return;const p=$('phone');if(!p)return;const c=getComputedStyle(p).getPropertyValue('--bg').trim()||getComputedStyle(p).backgroundColor;document.documentElement.style.background=getComputedStyle(p).backgroundColor;let m=document.querySelector('meta[name=theme-color]');if(m)m.content=getComputedStyle(p).backgroundColor};
+const boot=()=>{applyAcc();all();paintBg();document.body.classList.add('ready');if(MODE==='menu'&&S.cafe&&S.cafe.name)document.title=S.cafe.name+' · Menü';if(MODE==='admin')syncMsg('Tüm değişiklikler kayıtlı','ok')};
+const showLogin=msg=>{const L=$('login');if(!L)return;L.hidden=false;$('lErr').textContent=msg||'';setTimeout(()=>$('lPw').focus(),50)};
+const tryLogin=async pw=>{const r=await fetch('/api/login',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({password:pw})});return r.status};
+const adminInit=async()=>{const L=$('login');
+ $('lForm').onsubmit=async e=>{e.preventDefault();const pw=$('lPw').value;$('lErr').textContent='';$('lBtn').disabled=true;
+  let st=0;try{st=await tryLogin(pw)}catch(x){}
+  $('lBtn').disabled=false;
+  if(st===200){sessionStorage.setItem('uqpw',pw);L.hidden=true;$('lPw').value='';if(!document.body.classList.contains('ready'))boot();else push()}
+  else $('lErr').textContent=st===401?'Şifre yanlış. Tekrar deneyin.':st===503?'Sunucuda yönetici şifresi ayarlanmamış (ADMIN_PASSWORD).':'Sunucuya ulaşılamadı. İnternet bağlantınızı kontrol edin.'};
+ const pw=sessionStorage.getItem('uqpw');let st=0;if(pw){try{st=await tryLogin(pw)}catch(x){}}
+ if(st===200){L.hidden=true;boot()}else showLogin()};
+if(MODE==='demo')boot();
+else fetch('/api/menu',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(d=>{if(d)S=norm(d)}).catch(()=>{}).finally(()=>{MODE==='admin'?adminInit():boot()});
+if(MODE==='menu')new MutationObserver(paintBg).observe($('phone'),{attributes:true,attributeFilter:['class','style']});
 document.addEventListener('error',e=>{const t=e.target;if(t&&t.classList&&t.classList.contains('ph')){const c=t.closest('.cvr');if(c)c.remove();else{const hb=t.closest('.hb');if(hb){hb.classList.remove('has');hb.querySelector('.hbov')?.remove()}t.remove()}}},true);
 try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{if(U.cdark==null)renderPhone()})}catch(e){}
 new MutationObserver(()=>{if(U.cdark==null)renderPhone()}).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
