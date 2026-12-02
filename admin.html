@@ -330,6 +330,9 @@ select.fi{appearance:none;-webkit-appearance:none;cursor:pointer;text-align-last
 .hb .chip{display:inline-flex;align-items:center;background:color-mix(in srgb,currentColor 18%,transparent);border-radius:999px;padding:5px 12px;font-size:13px;font-weight:600;margin-bottom:14px;position:relative}
 .hs{text-align:center;padding:8px 20px 20px}
 .hs .logo{margin:0 auto 12px;width:52px;height:52px;border-radius:50%}
+.hs .logo:has(img){width:140px;height:140px;background:none;margin:18px auto 16px;box-shadow:0 14px 36px -12px rgba(0,0,0,.5)}
+@media(min-width:720px){.hs .logo:has(img){width:170px;height:170px}}
+.card .logo:has(img){border-radius:50%;background:none}
 .hs h1{font-size:36px;line-height:1.05;margin:0}
 .hs p{margin:6px 0 0;color:var(--l2);font-size:14px}
 .hs hr{border:0;border-top:1px solid var(--l3);width:56px;margin:16px auto 0}
