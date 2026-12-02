@@ -389,6 +389,41 @@ body.ready .m-app .scr{opacity:1}
 @media(min-width:560px){.m-app{box-shadow:0 0 0 .5px rgba(127,127,127,.25),0 30px 80px -30px rgba(0,0,0,.35)}}
 body[data-mode=menu] .tabbar{padding-bottom:max(12px,env(safe-area-inset-bottom))}
 body[data-mode=menu] .scroll{padding-top:env(safe-area-inset-top)}
+/* geniş ekran (tablet / bilgisayar) */
+@media(min-width:720px){
+ .m-app{max-width:none;box-shadow:none}
+ body[data-mode=menu] #pScroll{--gut:max(28px,calc((100vw - 1120px)/2));padding-inline:var(--gut);padding-bottom:110px}
+ body[data-mode=menu] #phone .nav{margin-inline:calc(-1*var(--gut));padding-inline:var(--gut)}
+ body[data-mode=menu] #phone .cats{margin-inline:calc(-1*var(--gut));padding-inline:var(--gut)}
+ body[data-mode=menu] #phone .hb{margin-inline:calc(-1*var(--gut));padding-inline:var(--gut);padding-bottom:40px}
+ body[data-mode=menu] #phone .hb.has{padding-top:260px}
+ body[data-mode=menu] #phone .gg{grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:18px}
+ body[data-mode=menu] #phone .grp:has(>.rt){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:1px}
+ body[data-mode=menu] #phone .grp:has(>.rt)>.row:nth-child(2)::before{display:none}
+ body[data-mode=menu] #phone .cl{columns:2;column-gap:48px}
+ body[data-mode=menu] #phone .cli{break-inside:avoid}
+ body[data-mode=menu] #phone .fc{width:210px}
+ body[data-mode=menu] #phone .bgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin:0 16px 26px}
+ body[data-mode=menu] #phone .bgrid>.bc{margin:0}
+ body[data-mode=menu] #phone .bc .th{height:240px}
+ body[data-mode=menu] #phone .cp{width:calc(50% - 4px);height:260px}
+ body[data-mode=menu] #phone .cphs.one .cp{width:100%;height:320px}
+ body[data-mode=menu] #phone .cvr{height:280px}
+ body[data-mode=menu] #phone .mfoot{padding:28px}
+ body[data-mode=menu] .tabbar{left:50%;right:auto;bottom:20px;transform:translateX(-50%);width:300px;padding:6px 12px;border-radius:999px;border:.5px solid var(--sep);box-shadow:0 12px 32px -12px rgba(0,0,0,.3)}
+ body[data-mode=menu] .sheet{align-items:center;justify-content:center;padding:24px}
+ body[data-mode=menu] .panel{width:min(600px,100%);max-height:min(88vh,900px);border-radius:22px;transform:translateY(20px) scale(.97);opacity:0;transition:transform .3s cubic-bezier(.32,.72,0,1),opacity .2s}
+ body[data-mode=menu] .sheet.on .panel{transform:none;opacity:1}
+ body[data-mode=menu] .grab{display:none}
+ body[data-mode=menu] #phone .dhero{height:300px}
+}
+@media(min-width:1100px){
+ body[data-mode=menu] #phone .grp:has(>.rt){grid-template-columns:repeat(3,minmax(0,1fr))}
+ body[data-mode=menu] #phone .grp:has(>.rt)>.row:nth-child(3)::before{display:none}
+ body[data-mode=menu] #phone .cl{columns:3}
+ body[data-mode=menu] #phone .bgrid{grid-template-columns:repeat(3,minmax(0,1fr))}
+ body[data-mode=menu] #phone .cp{width:calc(33.333% - 6px)}
+}
 
 </style>
 </head>
@@ -449,7 +484,7 @@ function hero(){const T=S.theme,n=esc(S.cafe.name);
  const cv=coverImg();return `<h1 class="lt">${n}</h1>${cv?`<div class="cvr">${cv}</div>`:''}<div class="card"><div class="logo">${I.cup}</div><div class="grow" style="flex:1"><b style="font-size:17px">Hoş geldiniz</b>${hasHours()?`<div style="font-size:14px;color:var(--l2)"><span class="dot${isOpen()?'':' off'}"></span>${status()}</div>`:''}</div></div>`;}
 function block(g){const L=S.theme.layout;
  if(L==='grid')return `<div class="gg">${g.map(i=>`<div class="gc${i.out?' out':''}" data-open="${i.id}" role="button" tabindex="0">${fbadge(i)}${th(i)}<div class="gb"><b>${esc(i.name)}</b><small>${esc(i.por)}${has(i.kcal)?' · '+i.kcal+' kcal':''}</small>${i.al.length?`<small>${i.al.slice(0,2).map(a=>ALN[a]).join(', ')}${i.al.length>2?' +'+(i.al.length-2):''}</small>`:''}<div class="gfoot"><span class="price">${i.out?'Tükendi':pp(i)}</span></div></div></div>`).join('')}</div>`;
- if(L==='big')return g.map(i=>`<div class="bc${i.out?' out':''}" data-open="${i.id}" role="button" tabindex="0">${fbadge(i)}${th(i)}<div class="bb"><h3>${esc(i.name)}</h3><p>${i.ing?esc(i.ing):'İçerik bilgisi eklenmedi'}</p>${tags(i)}<div class="gfoot"><span class="price">${i.out?'Tükendi':pp(i)}</span></div></div></div>`).join('');
+ if(L==='big')return '<div class="bgrid">'+g.map(i=>`<div class="bc${i.out?' out':''}" data-open="${i.id}" role="button" tabindex="0">${fbadge(i)}${th(i)}<div class="bb"><h3>${esc(i.name)}</h3><p>${i.ing?esc(i.ing):'İçerik bilgisi eklenmedi'}</p>${tags(i)}<div class="gfoot"><span class="price">${i.out?'Tükendi':pp(i)}</span></div></div></div>`).join('')+'</div>';
  if(L==='compact')return `<div class="cl">${g.map(i=>`<button class="cli${i.out?' out':''}" data-open="${i.id}"><span class="ln"><b>${esc(i.name)}</b><i></i><span>${i.out?'Tükendi':pp(i)}</span></span><em>${i.ing?esc(i.ing):'İçerik bilgisi eklenmedi'}</em><span class="meta">${[esc(i.por),has(i.kcal)?i.kcal+' kcal':'kalori girilmedi',...i.al.map(a=>ALN[a])].join(' · ')}</span></button>`).join('')}</div>`;
  return `<div class="grp">${g.map(i=>`<button class="row rt${i.out?' out':''}" data-open="${i.id}">${th(i)}<span class="grow"><b style="font-weight:500">${esc(i.name)}</b><span class="sub">${i.ing?esc(i.ing):'İçerik bilgisi eklenmedi'}</span>${tags(i)}</span><span class="price">${i.out?'<span class="val">Tükendi</span>':pp(i)}</span></button>`).join('')}</div>`;}
 const MODES=[['auto','Telefona göre'],['light','Hep açık'],['dark','Hep koyu']];
