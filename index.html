@@ -2,13 +2,13 @@
 <html lang="tr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#ffffff">
-<title>Menü</title>
-<meta name="description" content="Kafe ve restoranlar için NFC ve karekodlu dijital menü. İçerik, alerjen ve kalori bilgisi yönetmeliğe uygun, tek panelden yönetilir.">
-<meta property="og:title" content="UNIQ Menü · NFC dijital menü">
-<meta property="og:description" content="Masaya dokun, menü açılsın. İçerik, alerjen ve kalori bilgisi tek yerde.">
-<meta name="theme-color" content="#ff9500">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='15' fill='%23ff9500'/%3E%3Cpath d='M20 18v16a12 12 0 0 0 24 0V18' fill='none' stroke='white' stroke-width='7' stroke-linecap='round'/%3E%3C/svg%3E">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Merkez Cafe · Menü</title>
+<meta name="description" content="Merkez Cafe menüsü: kahveler, içecekler, tost ve waffle. Fiyat, içerik, alerjen ve kalori bilgisi.">
+<meta property="og:title" content="Merkez Cafe · Menü"><meta property="og:image" content="https://bigamerkezcafe.com.tr/logo.png"><meta property="og:url" content="https://bigamerkezcafe.com.tr/"><meta property="og:site_name" content="Merkez Cafe">
+<meta property="og:description" content="Biga Merkez Cafe dijital menü. İçerik, alerjen ve kalori bilgisi tek yerde.">
+<meta name="theme-color" content="#0b0b0b">
+<link rel="icon" type="image/png" href="/logo.png"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Manrope:wght@400;600;700;800&family=Nunito:wght@400;600;700;800&family=Lora:wght@400;600;700&family=Poppins:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;700&family=Playfair+Display:wght@500;700&family=Fraunces:opsz,wght@9..144,500;9..144,700&family=DM+Serif+Display&family=Cormorant+Garamond:wght@500;600;700&family=Outfit:wght@400;600;700&family=Caveat:wght@600;700&display=swap" rel="stylesheet">
 <style>
@@ -94,6 +94,10 @@ svg{display:block}
 .feat::-webkit-scrollbar{display:none}
 .fc{flex:none;width:150px;scroll-snap-align:start;text-align:start;background:var(--bg2);border-radius:16px;overflow:hidden}
 .fc .th{width:150px;height:112px;border-radius:0}
+.fc .fcc{position:relative;display:block;background:var(--bg3,#222);overflow:hidden}
+.fc .fcc>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:brightness(.82)}
+.fc .fci{display:grid;width:40px;height:40px;flex:none;border-radius:50%;background:var(--t-acc,#fff);color:var(--t-on,#0b0b0b);display:grid;place-items:center}
+.fc .fci svg{width:24px;height:24px}
 .fc div{padding:9px 12px 12px}
 .fc b{display:block;font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .fc span{font-size:13px;color:var(--l2)}
@@ -214,6 +218,9 @@ select.fi{appearance:none;-webkit-appearance:none;cursor:pointer;text-align-last
 #phone.noimg .fc{height:auto;min-height:104px;background:var(--bg2);display:flex;flex-direction:column;justify-content:flex-end}
 #phone.noimg .fc>div{position:static;background:none;color:var(--l1);padding:12px 14px 14px}
 #phone.noimg .fc span{color:var(--l2)}
+#phone.noimg .fc,#phone.noimg .pairs .fc{min-height:0;height:auto;justify-content:flex-start}
+#phone.noimg .fc .fci{margin:14px 14px 0}
+#phone .fc .fci,#phone.noimg .fc .fci{background:var(--t-ink);color:var(--t-bg)}
 #phone.noimg .fc .disc{color:var(--red)}
 #phone.noimg .fc .fb{position:static;align-self:flex-start;margin:12px 14px 0}
 #phone.noimg .gc .fb{position:static;align-self:flex-start;margin:12px 12px 0}
@@ -680,6 +687,7 @@ const okLogo=s=>okImg(s)||(typeof s==='string'&&/^\/[\w-]+\.(svg|png|webp|jpe?g)
 const logoTag=c=>okLogo(S.cafe.logo)?`<img class="${c}" src="${S.cafe.logo}" alt="${esc(S.cafe.name)} logosu">`:'';
 const coverImg=(w=900)=>okImg(S.cafe.coverImg)?`<img class="ph" src="${S.cafe.coverImg}" alt="">`:okPh(S.cafe.cover)?`<img class="ph" src="${S.cafe.cover}?auto=format&fit=crop&w=${w}&q=70" alt="">`:'';
 const th=(i,c='th')=>`<span class="${c}">${pic(i)}</span>`;
+const fth=i=>{if(okLogo(i.img)||okPh(i.photo)||S.theme.photoMode!=='cat')return th(i);return ICN[catIc(i.cat)]?`<span class="fci">${svgI(catIc(i.cat))}</span>`:''};
 const wkend=()=>{const g=new Date().getDay();return (g===0||g===6)&&!!(S.cafe.wopen&&S.cafe.wclose)};
 const hrs=()=>wkend()?[S.cafe.wopen,S.cafe.wclose]:[S.cafe.open,S.cafe.close];
 const isOpen=()=>{const d=new Date(),m=d.getHours()*60+d.getMinutes(),p=s=>{const[h,mm]=String(s).split(':').map(Number);return h*60+(mm||0)};const o=p(hrs()[0]),c=p(hrs()[1]);return c>o?m>=o&&m<c:m>=o||m<c};
@@ -741,8 +749,8 @@ function renderList(){
  const base=S.items.filter(i=>(U.cat==='all'||i.cat===U.cat)&&(!q||(i.name+' '+i.ing).toLocaleLowerCase('tr').includes(q)));
  const vis=base.filter(pass),hid=base.length-vis.length;
  let h='';
- if(!q&&!filtersOn()){const cp=S.items.filter(i=>promoOn(i)&&!i.out);if(cp.length)h+=`<h3 class="gh big">Kampanyalar</h3><div class="feat">${cp.map(i=>`<button class="fc" data-open="${i.id}"><span class="fb pr">${plabel(i)}</span>${th(i)}<div><b>${esc(i.name)}</b><span>${pp(i)}</span></div></button>`).join('')}</div>`}
- if(U.cat==='all'&&!q&&!filtersOn()&&S.theme.layout!=='compact'){const f=S.items.filter(i=>i.feat&&!i.out);if(f.length)h+=`<p class="gh big">Önerilenler</p><div class="feat">${f.map(i=>`<button class="fc" data-open="${i.id}">${th(i)}<div><b>${esc(i.name)}</b><span>${pp(i)}${has(i.kcal)?' · '+i.kcal+' kcal':''}</span></div></button>`).join('')}</div>`}
+ if(!q&&!filtersOn()){const cp=S.items.filter(i=>promoOn(i)&&!i.out);if(cp.length)h+=`<h3 class="gh big">Kampanyalar</h3><div class="feat">${cp.map(i=>`<button class="fc" data-open="${i.id}"><span class="fb pr">${plabel(i)}</span>${fth(i)}<div><b>${esc(i.name)}</b><span>${pp(i)}</span></div></button>`).join('')}</div>`}
+ if(U.cat==='all'&&!q&&!filtersOn()&&S.theme.layout!=='compact'){const f=S.items.filter(i=>i.feat&&!i.out);if(f.length)h+=`<p class="gh big">Önerilenler</p><div class="feat">${f.map(i=>`<button class="fc" data-open="${i.id}">${fth(i)}<div><b>${esc(i.name)}</b><span>${pp(i)}${has(i.kcal)?' · '+i.kcal+' kcal':''}</span></div></button>`).join('')}</div>`}
  if(hid)h+=`<p class="gh" style="margin-bottom:14px">Filtreleriniz nedeniyle ${hid} ürün gizlendi. <button class="lnk" style="font-size:13px;min-height:0" data-act="clearF">Temizle</button></p>`;
  for(const[k,n]of CATS){const g=vis.filter(i=>i.cat===k);if(!g.length)continue;
   h+=`<div class="sec" id="sec-${k}">${S.theme.catHead==='fade'?secFade(k,n):`${S.theme.photoMode==='cat'?catBanner(k):''}<h3 class="gh big">${ICN[catIc(k)]?`<span class="hic">${svgI(catIc(k))}</span>`:''}${n}</h3>${CAT_DESC[k]?`<p class="secd">${CAT_DESC[k]}</p>`:''}`}</div>`+block(g)}
@@ -772,7 +780,7 @@ function detail(id,keep){const i=S.items.find(x=>x.id==id);if(!i)return;const sb
  ${N&&has(i.kcal)?`<p class="gh">Besin değerleri, porsiyon başına</p><div class="grp nut">${[['Yağ',N[0]],['Karbonhidrat',N[1]],['Şeker',N[2],1],['Protein',N[3]],['Tuz',N[4]]].map(([n,v,ind])=>`<div class="row"><span class="grow${ind?' ind':''}">${ind?'bunun şekerleri':n}</span><span class="val">${fmt(v)} g</span></div>`).join('')}</div><p class="gf">Değerler yaklaşıktır, tarife göre değişebilir.</p>`:''}
  <p class="gh">Alerjenler</p><div class="grp">${i.al.length?`<div class="algrid">${i.al.map(a=>`<span class="pill r" style="font-size:14px;padding:6px 11px">${ALN[a]}</span>`).join('')}</div>`:''}<div class="row"><span class="grow" style="color:var(--l2);font-size:15px">${i.al.length?`Diğer ${free} alerjen grubunu içermez.`:'14 alerjen grubundan hiçbirini içermez.'}</span></div></div>
  <div class="grp"><div class="row"><span class="grow">Alkol</span><span class="val">${i.alc?'İçerir':'İçermez'}</span></div><div class="row"><span class="grow">Domuz kaynaklı bileşen</span><span class="val">${i.pork?'İçerir':'İçermez'}</span></div></div>
- ${pair.length?`<h3 class="gh big">Yanında iyi gider</h3><div class="feat pairs">${pair.map(x=>`<button class="fc" data-open="${x.id}">${th(x)}<div><b>${esc(x.name)}</b><span>${pp(x)}</span></div></button>`).join('')}</div>`:''}
+ ${pair.length?`<h3 class="gh big">Yanında iyi gider</h3><div class="feat pairs">${pair.map(x=>`<button class="fc" data-open="${x.id}">${fth(x)}<div><b>${esc(x.name)}</b><span>${pp(x)}</span></div></button>`).join('')}</div>`:''}
  <p class="foot" style="margin:4px 24px 0;font-size:13px;color:var(--l2)">Bilgiler işletme beyanıdır. Gıda alerjiniz varsa siparişten önce personele bildirin.</p></div>`);
  if(st){const nb=$('pPanel').querySelector('.sbody');if(nb)nb.scrollTop=st}}
 function filterSheet(){
