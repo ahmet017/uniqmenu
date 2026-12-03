@@ -64,6 +64,7 @@ svg{display:block}
 .row .grow{flex:1}
 .row .sub{display:block;font-size:13px;color:var(--l2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .row .val{color:var(--l2);white-space:nowrap}
+.row .grow[style*="flex:none"]~.val{margin-inline-start:auto}
 .chev{width:8px;height:13px;flex:none;color:var(--l3)}
 .th{width:56px;height:56px;border-radius:12px;flex:none;overflow:hidden}
 .pill{display:inline-flex;align-items:center;gap:3px;font-size:12px;font-weight:600;padding:2px 7px;border-radius:6px;background:var(--fill);color:var(--l2);white-space:nowrap}
@@ -511,7 +512,7 @@ const toHsl=hex=>{const c=String(hex).replace('#','');let r=parseInt(c.substr(0,
 const hslHex=(hh,s,l)=>{s/=100;l/=100;const k=n=>(n+hh/30)%12,a=s*Math.min(l,1-l),f=n=>l-a*Math.max(-1,Math.min(k(n)-3,Math.min(9-k(n),1)));return '#'+[f(0),f(8),f(4)].map(x=>Math.round(x*255).toString(16).padStart(2,'0')).join('')};
 function darkPal(T){const [hh,s]=toHsl(T.acc);const acc=lum(T.acc)<.12?hslHex(hh,Math.min(s,70),68):T.acc;return {bg:hslHex(hh,Math.min(s,22),8),card:hslHex(hh,Math.min(s,16),14),ink:hslHex(hh,10,94),acc,on:ratio('#ffffff',acc)>=3?'#ffffff':'#111111'}}
 const sysDark=()=>{const t=document.documentElement.dataset.theme;return t?t==='dark':matchMedia('(prefers-color-scheme: dark)').matches};
-const wantDark=()=>U.cdark!=null?U.cdark:(S.theme.mode==='dark'?true:S.theme.mode==='light'?false:sysDark());
+const wantDark=()=>(S.theme.mode==='dark'?true:S.theme.mode==='light'?false:sysDark());
 function applyTheme(){const T0=S.theme,p=document.getElementById('phone');if(!p||!T0)return;const T=wantDark()&&lum(T0.bg)>=.3?{...T0,...darkPal(T0)}:T0;const F=FONTS[T.hf]||FONTS.Inter,B=FONTS[T.bf]||FONTS.Inter;
  const v={'--t-bg':T.bg,'--t-card':T.card,'--t-ink':T.ink,'--t-acc':T.acc,'--t-on':T.on,'--t-ban':T0.acc,'--t-banon':T0.on,'--t-r':(+T.r||0)+'px','--t-hf':F.css,'--t-hw':F.w,'--t-bf':B.css,'--t-tt':T.upper?'uppercase':'none','--t-ls':T.upper?'.03em':'-.01em'};
  for(const k in v)p.style.setProperty(k,v[k]);
@@ -558,7 +559,7 @@ function designView(){const T=S.theme,cur=PRESETS[T.id]||PRESETS.yesil;
  const fo=k=>Object.keys(FONTS).map(f=>`<option value="${f}"${T[k]===f?' selected':''}>${f}</option>`).join('');
  return `<div class="narrow" style="margin:0 16px 18px"><button class="btn" style="width:100%" data-act="peek">iPhone'da önizle</button></div>
  <p class="gh">Hazır temalar</p><div class="themes">${Object.entries(PRESETS).map(([k,p])=>`<button class="tcard" data-preset="${k}" aria-pressed="${T.id===k&&!T.custom}"><div class="tprev" style="background:${p.bg};color:${p.ink}"><span class="aa" style="font-family:${FONTS[p.hf].css};font-weight:${FONTS[p.hf].w}">Aa</span><div class="mini"><i style="background:${p.acc}"></i><i style="background:${p.card};box-shadow:inset 0 0 0 1px ${p.ink}22"></i><i style="background:${p.card};box-shadow:inset 0 0 0 1px ${p.ink}22"></i></div></div><b>${p.name}</b><span>${p.hint}</span></button>`).join('')}</div>
- <p class="gh">Karanlık mod</p><div class="grp">${opts('mode',MODES)}</div><p class="gf">Müşteri menünün sağ üstündeki ay simgesiyle de kendisi değiştirebilir.</p>
+ <p class="gh">Karanlık mod</p><div class="grp">${opts('mode',MODES)}</div>
  <p class="gh">Ürün düzeni</p><div class="grp">${opts('layout',LAY)}</div>
  <p class="gh">Fotoğraflar</p><div class="grp">${opts('photoMode',PMODES)}</div><p class="gf">Kategoriye seçilirse her kategorinin başında 1–4 büyük fotoğraf görünür, ürünler fotoğrafsız listelenir. Fotoğraflar Ürünler > Kategoriler bölümünden eklenir.</p>
  <p class="gh">Kapak</p><div class="grp">${opts('hero',HERO)}</div>${T.hero==='banner'?`<p class="gh">Kapak fotoğrafı efekti</p><div class="grp">${opts('hfx',HFX)}</div><p class="gf">Renkli: fotoğrafı temanın rengiyle boyar. Koyu: sadece yazının arkasını hafifçe karartır. Yok: fotoğraf olduğu gibi görünür.</p>`:''}
@@ -705,7 +706,7 @@ function renderPhone(){
  applyTheme();
  const sc=$('pScroll'),t=U.tab;
  if(t==='menu'){
-  sc.innerHTML=`<div class="nav" id="pNav"><span class="st">${esc(S.cafe.name)}</span><button class="mt" data-act="mode" aria-label="${wantDark()?'Açık görünüme geç':'Koyu görünüme geç'}">${wantDark()?I.sun:I.moon}</button></div>
+  sc.innerHTML=`<div class="nav" id="pNav"><span class="st">${esc(S.cafe.name)}</span></div>
   ${hero()}
   <div class="search"><label class="sf">${I.search}<input id="q" type="search" placeholder="Ara" value="${esc(U.q)}" aria-label="Menüde ara"></label><button class="ib" data-act="filters" aria-label="Filtreler">${I.filter}${filtersOn()?`<span class="badge">${filtersOn()}</span>`:''}</button></div>
   ${S.cafe.note?`<div class="ann">${I.spark}<p>${esc(S.cafe.note)}</p></div>`:''}<div class="cats" id="cats"></div><div id="mList"></div>${mfoot()}
@@ -725,7 +726,7 @@ function renderPhone(){
  } else {
   const c=S.cafe;
   sc.innerHTML=`<div class="nav" id="pNav"><span class="st">Bilgi</span></div><h1 class="lt">Bilgi</h1>
-  <div class="grp">${hasHours()?`<div class="row"><span class="grow">Çalışma saatleri</span><span class="val" style="white-space:normal;text-align:end">${c.wopen&&c.wclose?`Hafta içi ${esc(c.open)} – ${esc(c.close)}<br>Hafta sonu ${esc(c.wopen)} – ${esc(c.wclose)}`:`${esc(c.open)} – ${esc(c.close)}`}</span></div>`:''}${c.phone?`<div class="row"><span class="grow">Telefon</span><a class="val" style="color:var(--acc)" href="tel:${esc(String(c.phone).replace(/[^0-9+]/g,''))}">${esc(c.phone)}</a></div>`:''}${c.addr?`<div class="row"><span class="grow">Adres</span><span class="val" style="white-space:normal;text-align:end">${esc(c.addr)}</span></div>`:''}${c.wifi?`<div class="row"><span class="grow">Wi-Fi</span><span class="val">${esc(c.wifi)}</span></div>`:''}${c.wifipw?`<div class="row"><span class="grow">Wi-Fi şifresi</span><button class="copy" data-act="wifi">${esc(c.wifipw)} <span>Kopyala</span></button></div>`:''}${c.insta?`<div class="row"><span class="grow">Instagram</span><span class="val">@${esc(String(c.insta).replace(/^@/,''))}</span></div>`:''}</div>
+  <div class="grp">${hasHours()?`<div class="row"><span class="grow" style="flex:none">Çalışma saatleri</span><span class="val" style="white-space:normal;text-align:end;flex:1;min-width:0;overflow-wrap:anywhere">${c.wopen&&c.wclose?`Hafta içi ${esc(c.open)} – ${esc(c.close)}<br>Hafta sonu ${esc(c.wopen)} – ${esc(c.wclose)}`:`${esc(c.open)} – ${esc(c.close)}`}</span></div>`:''}${c.phone?`<div class="row"><span class="grow" style="flex:none">Telefon</span><a class="val" style="color:var(--acc)" href="tel:${esc(String(c.phone).replace(/[^0-9+]/g,''))}">${esc(c.phone)}</a></div>`:''}${c.addr?`<div class="row"><span class="grow" style="flex:none">Adres</span><span class="val" style="white-space:normal;text-align:end;flex:1;min-width:0;overflow-wrap:anywhere">${esc(c.addr)}</span></div>`:''}${c.wifi?`<div class="row"><span class="grow" style="flex:none">Wi-Fi</span><span class="val">${esc(c.wifi)}</span></div>`:''}${c.wifipw?`<div class="row"><span class="grow" style="flex:none">Wi-Fi şifresi</span><button class="copy" data-act="wifi">${esc(c.wifipw)} <span>Kopyala</span></button></div>`:''}${c.insta?`<div class="row"><span class="grow" style="flex:none">Instagram</span><span class="val">@${esc(String(c.insta).replace(/^@/,''))}</span></div>`:''}</div>
   <p class="gh">Gıda bilgilendirmesi</p>
   <div class="grp"><div class="txt">Menüdeki her ürün için bileşenler, enerji (kcal) değeri, Türk Gıda Kodeksi'ndeki 14 alerjen grubu ile alkol ve domuz kaynaklı bileşen bilgisi yer alır. Değerler işletme beyanıdır.</div></div>
   <p class="gh">Alerjen grupları</p><div class="grp"><div class="algrid">${AL.map(([k,n])=>`<span class="pill" style="font-size:13px;padding:5px 10px">${n}</span>`).join('')}</div></div>
