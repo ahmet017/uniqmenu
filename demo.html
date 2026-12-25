@@ -857,7 +857,7 @@ function renderEditor(){
  <label class="row"><span>Başlangıç saati</span><input class="fi" type="time" data-pf="from" value="${esc(P.from||'')}"></label>
  <label class="row"><span>Bitiş saati</span><input class="fi" type="time" data-pf="to" value="${esc(P.to||'')}"></label>
  <label class="row"><span class="grow">Sadece hafta içi</span><input type="checkbox" class="sw" data-pfb="weekdays" ${P.weekdays?'checked':''}></label>
- <label class="row"><span>Son gün</span><input class="fi" type="date" data-pf="until" value="${esc(P.until||'')}"></label></div>
+ <label class="row"><span>Son gün</span><input class="fi" type="date" data-pf="until" value="${esc(P.until||'')}"></label>${P.type?'<button class="row" data-act="rmPromo"><span class="grow" style="color:var(--red);text-align:center">İndirimi kaldır</span></button>':''}</div>
  <p class="gf">Yüzde indirimde değer yüzdedir, indirimli fiyatta yeni fiyattır. 2 al 1 öde gibi kampanyalarda değer gerekmez. Saat ve tarih boş kalırsa kampanya her zaman geçerlidir.</p>`})()}
  <p class="gh">Bileşenler</p><div class="grp"><textarea class="fta" data-f="ing" placeholder="Virgülle ayırarak yazın" aria-label="Bileşenler">${esc(d.ing)}</textarea></div>
  <p class="gh">Alerjenler · Türk Gıda Kodeksi'ndeki 14 grup</p><div class="grp"><div class="algrid" id="eAl">${AL.map(([k,n])=>`<button class="alc" data-al="${k}" aria-pressed="${d.al.includes(k)}">${n}</button>`).join('')}</div></div>
@@ -938,9 +938,10 @@ document.addEventListener('click',e=>{
   if(!dr.name||!(dr.price>=0)){$('eErr').textContent='Ad ve fiyat zorunlu.';$('eErr').scrollIntoView({block:'nearest'});return}
   if(dr.vegan)dr.veg=true;
   if(dr.promo){const P=dr.promo;if(!P.type)delete dr.promo;else{P.v=P.v===''||P.v==null?null:+P.v;const er=P.type==='pct'&&!(P.v>0&&P.v<=90)?'Yüzde indirim 1 ile 90 arasında olmalı.':P.type==='price'&&!(P.v>0&&P.v<dr.price)?'İndirimli fiyat normal fiyattan düşük olmalı.':(!!P.from!==!!P.to)?'Saat aralığı için iki saati de girin.':'';if(er){$('eErr').textContent=er;$('eErr').scrollIntoView({block:'nearest'});return}}}
-  if(U.edit){Object.assign(S.items.find(i=>i.id===U.edit),dr);toast(dr.name+' güncellendi')}else{dr.id=Math.max(0,...S.items.map(i=>i.id))+1;S.items.push(dr);toast(dr.name+' menüye eklendi')}
+  if(U.edit){const cur=S.items.find(i=>i.id===U.edit);Object.keys(cur).forEach(k=>{if(!(k in dr))delete cur[k]});Object.assign(cur,dr);toast(dr.name+' güncellendi')}else{dr.id=Math.max(0,...S.items.map(i=>i.id))+1;S.items.push(dr);toast(dr.name+' menüye eklendi')}
   save();closeSheet('a');all();
  }
+ else if(A==='rmPromo'){const cur=S.items.find(i=>i.id===U.edit),old=cur&&cur.promo,pn=document.querySelector('#aSheet .panel'),y=pn?pn.scrollTop:0;delete U.draft.promo;if(old){delete cur.promo;save();renderPhone();renderAdmin();toast('İndirim kaldırıldı',()=>{cur.promo=old;if(U.draft&&U.edit===cur.id)U.draft.promo={...old};save();all();if($('aSheet').classList.contains('on'))renderEditor()})}renderEditor();const p2=document.querySelector('#aSheet .panel');if(p2)p2.scrollTop=y}
  else if(A==='delItem'){const ix=S.items.findIndex(i=>i.id===U.edit),x=S.items[ix];S.items.splice(ix,1);save();closeSheet('a');all();toast(x.name+' silindi',()=>{S.items.splice(ix,0,x);save();all()})}
  else if(A==='t-'||A==='t+'){S.tables.count=Math.max(1,Math.min(40,S.tables.count+(A==='t+'?1:-1)));save();renderAdmin()}
  else if(A==='write'){const t=+d.t;if(!S.tables.written.includes(t))S.tables.written.push(t);save();renderAdmin();toast('Demo: Masa '+t+' etiketi yazıldı')}

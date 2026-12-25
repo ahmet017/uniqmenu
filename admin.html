@@ -621,8 +621,10 @@ const norm=x=>{if(!x||!Array.isArray(x.items))x=JSON.parse(JSON.stringify(SEED))
 let S=null;if(MODE==='demo'){try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}}S=norm(S);
 let sT=null,sBusy=false,sAgain=false;
 const syncMsg=(t,c)=>{const e=document.getElementById('sync');if(e){e.textContent=t;e.dataset.st=c||''}};
+let pwOld=null; // şifre yeni değiştiyse sunucunun her yerine yayılana kadar eskisi de denenir
 const push=async()=>{if(sBusy){sAgain=true;return}sBusy=true;syncMsg('Kaydediliyor…','busy');
- try{const r=await fetch('/api/menu',{method:'PUT',headers:{'content-type':'application/json',authorization:'Bearer '+(sessionStorage.getItem('uqpw')||'')},body:JSON.stringify(S)});
+ const put=pw=>fetch('/api/menu',{method:'PUT',headers:{'content-type':'application/json',authorization:'Bearer u:'+encodeURIComponent(pw)},body:JSON.stringify(S)});
+ try{let r=await put(sessionStorage.getItem('uqpw')||'');if(r.status===401&&pwOld&&Date.now()<pwOld.t)r=await put(pwOld.pw);
   if(r.status===401){syncMsg('Oturum kapandı','err');showLogin('Oturum süresi doldu, şifreyi tekrar girin');}
   else if(!r.ok){syncMsg('Kaydedilemedi','err');toast('Kaydedilemedi: '+(await r.text()).slice(0,80))}
   else syncMsg('Kaydedildi · müşteriler görüyor','ok')}
@@ -815,6 +817,7 @@ function renderAdmin(){
   <p class="gf">Boş bıraktığın bilgi menüde hiç görünmez. Örneğin Wi-Fi alanları boşsa Wi-Fi satırı çıkmaz, saatler boşsa açık/kapalı bilgisi gizlenir.</p>
   <div class="grp"><label class="row" style="cursor:pointer"><span class="grow">Kapak fotoğrafı</span><span class="lnk" style="font-size:16px;min-height:0">${okImg(S.cafe.coverImg)?'Değiştir':'Yükle'}</span><input type="file" accept="image/*" data-cover hidden></label><label class="row" style="cursor:pointer"><span class="grow">Logo</span>${okLogo(S.cafe.logo)?`<img src="${S.cafe.logo}" alt="" style="width:32px;height:32px;border-radius:50%;object-fit:cover">`:''}<span class="lnk" style="font-size:16px;min-height:0">${okLogo(S.cafe.logo)?'Değiştir':'Yükle'}</span><input type="file" accept="image/*" data-logo hidden></label>${okLogo(S.cafe.logo)?'<button class="row" data-act="rmLogo"><span class="grow" style="color:var(--red)">Logoyu kaldır</span></button>':''}${okImg(S.cafe.coverImg)?'<button class="row" data-act="rmCover"><span class="grow" style="color:var(--red)">Kendi kapak fotoğrafını kaldır</span></button>':''}</div>
   <div class="grp"><button class="row" data-av="design"><span class="grow">Menü tasarımı</span><span class="val">${esc(S.theme.name||"Özel")}</span>${I.chev}</button></div>
+  ${MODE==='admin'?`<p class="gh">Yönetici şifresi</p><form id="pwForm"><div class="grp"><input type="text" autocomplete="username" value="yonetici" hidden><label class="row"><span>Mevcut şifre</span><input class="fi" type="password" id="pwCur" autocomplete="current-password" required></label><label class="row"><span>Yeni şifre</span><input class="fi" type="password" id="pwNew" autocomplete="new-password" placeholder="En az 8 karakter" required></label><label class="row"><span>Yeni şifre tekrar</span><input class="fi" type="password" id="pwRep" autocomplete="new-password" required></label><button class="row" id="pwBtn" type="submit"><span class="grow" style="color:var(--acc,#ff9500);text-align:center;font-weight:600">Şifreyi değiştir</span></button></div><p class="gf" id="pwMsg" role="status">Bu şifreyi bilen herkes menüyü değiştirebilir. Başka yerde kullanmadığınız bir şifre seçin.</p></form>`:''}
   <div class="grp"><button class="row" data-act="reset"><span class="grow" style="color:var(--red)">Demo verilerini sıfırla</span></button></div>`;
  }
  sc.innerHTML=h;navWatchA();$('main').classList.toggle('pv',v==='design');if(v==='design'){designAfter();updatePreview()}
@@ -865,7 +868,7 @@ function renderEditor(){
  <label class="row"><span>Başlangıç saati</span><input class="fi" type="time" data-pf="from" value="${esc(P.from||'')}"></label>
  <label class="row"><span>Bitiş saati</span><input class="fi" type="time" data-pf="to" value="${esc(P.to||'')}"></label>
  <label class="row"><span class="grow">Sadece hafta içi</span><input type="checkbox" class="sw" data-pfb="weekdays" ${P.weekdays?'checked':''}></label>
- <label class="row"><span>Son gün</span><input class="fi" type="date" data-pf="until" value="${esc(P.until||'')}"></label></div>
+ <label class="row"><span>Son gün</span><input class="fi" type="date" data-pf="until" value="${esc(P.until||'')}"></label>${P.type?'<button class="row" data-act="rmPromo"><span class="grow" style="color:var(--red);text-align:center">İndirimi kaldır</span></button>':''}</div>
  <p class="gf">Yüzde indirimde değer yüzdedir, indirimli fiyatta yeni fiyattır. 2 al 1 öde gibi kampanyalarda değer gerekmez. Saat ve tarih boş kalırsa kampanya her zaman geçerlidir.</p>`})()}
  <p class="gh">Bileşenler</p><div class="grp"><textarea class="fta" data-f="ing" placeholder="Virgülle ayırarak yazın" aria-label="Bileşenler">${esc(d.ing)}</textarea></div>
  <p class="gh">Alerjenler · Türk Gıda Kodeksi'ndeki 14 grup</p><div class="grp"><div class="algrid" id="eAl">${AL.map(([k,n])=>`<button class="alc" data-al="${k}" aria-pressed="${d.al.includes(k)}">${n}</button>`).join('')}</div></div>
@@ -946,9 +949,10 @@ document.addEventListener('click',e=>{
   if(!dr.name||!(dr.price>=0)){$('eErr').textContent='Ad ve fiyat zorunlu.';$('eErr').scrollIntoView({block:'nearest'});return}
   if(dr.vegan)dr.veg=true;
   if(dr.promo){const P=dr.promo;if(!P.type)delete dr.promo;else{P.v=P.v===''||P.v==null?null:+P.v;const er=P.type==='pct'&&!(P.v>0&&P.v<=90)?'Yüzde indirim 1 ile 90 arasında olmalı.':P.type==='price'&&!(P.v>0&&P.v<dr.price)?'İndirimli fiyat normal fiyattan düşük olmalı.':(!!P.from!==!!P.to)?'Saat aralığı için iki saati de girin.':'';if(er){$('eErr').textContent=er;$('eErr').scrollIntoView({block:'nearest'});return}}}
-  if(U.edit){Object.assign(S.items.find(i=>i.id===U.edit),dr);toast(dr.name+' güncellendi')}else{dr.id=Math.max(0,...S.items.map(i=>i.id))+1;S.items.push(dr);toast(dr.name+' menüye eklendi')}
+  if(U.edit){const cur=S.items.find(i=>i.id===U.edit);Object.keys(cur).forEach(k=>{if(!(k in dr))delete cur[k]});Object.assign(cur,dr);toast(dr.name+' güncellendi')}else{dr.id=Math.max(0,...S.items.map(i=>i.id))+1;S.items.push(dr);toast(dr.name+' menüye eklendi')}
   save();closeSheet('a');all();
  }
+ else if(A==='rmPromo'){const cur=S.items.find(i=>i.id===U.edit),old=cur&&cur.promo,pn=document.querySelector('#aSheet .panel'),y=pn?pn.scrollTop:0;delete U.draft.promo;if(old){delete cur.promo;save();renderPhone();renderAdmin();toast('İndirim kaldırıldı',()=>{cur.promo=old;if(U.draft&&U.edit===cur.id)U.draft.promo={...old};save();all();if($('aSheet').classList.contains('on'))renderEditor()})}renderEditor();const p2=document.querySelector('#aSheet .panel');if(p2)p2.scrollTop=y}
  else if(A==='delItem'){const ix=S.items.findIndex(i=>i.id===U.edit),x=S.items[ix];S.items.splice(ix,1);save();closeSheet('a');all();toast(x.name+' silindi',()=>{S.items.splice(ix,0,x);save();all()})}
  else if(A==='t-'||A==='t+'){S.tables.count=Math.max(1,Math.min(40,S.tables.count+(A==='t+'?1:-1)));save();renderAdmin()}
  else if(A==='write'){const t=+d.t;if(!S.tables.written.includes(t))S.tables.written.push(t);save();renderAdmin();toast('Demo: Masa '+t+' etiketi yazıldı')}
@@ -984,6 +988,18 @@ document.addEventListener('change',e=>{
  else if(d.avoid){t.checked?U.avoid.add(d.avoid):U.avoid.delete(d.avoid);renderPhone()}
  else if(d.fb){U.draft[d.fb]=t.checked}
  else if(d.stock){const i=S.items.find(x=>x.id==d.stock);i.out=!t.checked;save();renderPhone();toast(i.name+(i.out?' tükendi olarak işaretlendi':' yeniden satışta'))}
+});
+document.addEventListener('submit',async e=>{
+ if(e.target.id!=='pwForm')return;e.preventDefault();
+ const cur=$('pwCur').value,nw=$('pwNew').value,m=(t,ok)=>{const x=$('pwMsg');if(x){x.textContent=t;x.style.color=ok?'#34c759':'var(--red)'}};
+ if(nw!==$('pwRep').value)return m('Yeni şifreler birbiriyle aynı değil.');
+ if(nw.length<8||nw.trim()!==nw)return m('Yeni şifre en az 8 karakter olmalı, başında ve sonunda boşluk olmamalı.');
+ $('pwBtn').disabled=true;
+ try{const r=await fetch('/api/password',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({current:cur,next:nw})}),d=await r.json().catch(()=>({}));
+  if(r.ok){pwOld={pw:cur,t:Date.now()+180000};sessionStorage.setItem('uqpw',nw);if($('pwForm'))$('pwForm').reset();m('Şifre değişti. Diğer cihazlarda yeni şifre bir dakika içinde geçerli olur.',true)}
+  else m(d.error||'Şifre değiştirilemedi. Tekrar deneyin.')}
+ catch(x){m('Sunucuya ulaşılamadı. İnternet bağlantınızı kontrol edin.')}
+ if($('pwBtn'))$('pwBtn').disabled=false;
 });
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeSheet('p');closeSheet('a')}if((e.key==='Enter'||e.key===' ')&&e.target.matches?.('div[data-open]')){e.preventDefault();detail(+e.target.dataset.open)}});
 $('tBtn').onclick=()=>{U.undo?.();$('toast').classList.remove('on')};
