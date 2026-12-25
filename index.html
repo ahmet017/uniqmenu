@@ -240,7 +240,7 @@ select.fi{appearance:none;-webkit-appearance:none;cursor:pointer;text-align-last
 .old{opacity:.6;font-weight:400;font-size:.86em;margin-inline-end:2px}
 .disc{color:var(--red);font-weight:700}
 #phone .fc .disc{color:#fff}
-.fb.pr,.pill.pr{background:var(--red);color:#fff}
+.fb.pr,.pill.pr,#phone .fc .fb.pr,#phone .gc .fb.pr,#phone .bc .fb.pr{background:var(--red);color:#fff}
 .cli .meta.pr{color:var(--red)}
 .pbox{display:flex;gap:12px;align-items:flex-start;margin:14px 0 0;padding:12px 14px;border-radius:calc(var(--t-r)*.8);background:color-mix(in srgb,var(--red) 10%,var(--bg2))}
 .pbox svg{width:22px;height:22px;color:var(--red);flex:none;margin-top:1px}
@@ -698,18 +698,22 @@ const isOpen=()=>{const d=new Date(),m=d.getHours()*60+d.getMinutes(),p=s=>{cons
 const filtersOn=()=>U.avoid.size+Object.values(U.diet).filter(Boolean).length+(U.maxK<800?1:0);
 const pass=i=>!i.al.some(a=>U.avoid.has(a))&&(!U.diet.vegan||i.vegan)&&(!U.diet.veg||i.veg)&&(!U.diet.gf||!i.al.includes('gluten'))&&(U.maxK>=800||(has(i.kcal)&&i.kcal<=U.maxK));
 const cartN=()=>Object.values(U.cart).reduce((a,b)=>a+b,0);
-const PT=[['','Kampanya yok'],['pct','Yüzde indirim'],['price','İndirimli fiyat'],['b2g1','2 al 1 öde'],['b3g2','3 al 2 öde'],['second50','İkincisi %50 indirimli']];
+const PT=[['','Kampanya yok'],['pct','Yüzde indirim'],['price','İndirimli fiyat'],['b2g1','2 al 1 öde'],['b3g2','3 al 2 öde'],['second50','İkincisi %50 indirimli'],['gift','Yanında ürün bedava']];
+/* ürünün kendi kampanyası yoksa kategorininki geçerli */
+const catOf=i=>S.cats.find(c=>c.id===i.cat),catPR=c=>c&&c.promo&&c.promo.type==='gift'&&c.promo.gift?c.promo:null;
+const giftIn=P=>{const g=String(P.gift);return esc(/^(Türk|[A-ZÇĞİÖŞÜ]{2})/.test(g)?g:g.charAt(0).toLocaleLowerCase('tr')+g.slice(1))};
+const PR=i=>{const P=i.promo;if(P&&P.type&&!(okDate(P.until)&&new Date()>new Date(P.until+'T23:59:59')&&catPR(catOf(i))))return P.type==='none'?null:P;return catPR(catOf(i))};
 const hm=s=>{const[a,b]=String(s||'').split(':').map(Number);return (a||0)*60+(b||0)};
 const okDate=s=>/^\d{4}-\d{2}-\d{2}$/.test(String(s||''));
-const pExpired=i=>{const P=i.promo;return !!(P&&okDate(P.until)&&new Date()>new Date(P.until+'T23:59:59'))};
-function promoOn(i){const P=i.promo;if(!P||!P.type||!PT.some(([k])=>k&&k===P.type))return false;if((P.type==='pct'||P.type==='price')&&!(+P.v>0))return false;if(pExpired(i))return false;const d=new Date();if(P.weekdays&&(d.getDay()===0||d.getDay()===6))return false;if(P.from&&P.to){const m=d.getHours()*60+d.getMinutes();if(m<hm(P.from)||m>=hm(P.to))return false}return true}
-const isDisc=i=>promoOn(i)&&(i.promo.type==='pct'||i.promo.type==='price');
-const discP=(i,base)=>{const P=i.promo;return P.type==='pct'?Math.round(base*(1-Math.min(90,+P.v)/100)):Math.max(0,base-(i.price-(+P.v)))};
+const pExpired=i=>{const P=PR(i);return !!(P&&okDate(P.until)&&new Date()>new Date(P.until+'T23:59:59'))};
+function promoOn(i){const P=PR(i);if(!P||!P.type||!PT.some(([k])=>k&&k===P.type))return false;if((P.type==='pct'||P.type==='price')&&!(+P.v>0))return false;if(P.type==='gift'&&!P.gift)return false;if(pExpired(i))return false;const d=new Date();if(P.weekdays&&(d.getDay()===0||d.getDay()===6))return false;if(P.from&&P.to){const m=d.getHours()*60+d.getMinutes();if(m<hm(P.from)||m>=hm(P.to))return false}return true}
+const isDisc=i=>promoOn(i)&&(PR(i).type==='pct'||PR(i).type==='price');
+const discP=(i,base)=>{const P=PR(i);return P.type==='pct'?Math.round(base*(1-Math.min(90,+P.v)/100)):Math.max(0,base-(i.price-(+P.v)))};
 const pp=(i,base=i.price)=>isDisc(i)?`<s class="old">${pr(base)}</s> <b class="disc">${pr(discP(i,base))}</b>`:pr(base);
-const plabel=i=>{const P=i.promo;return P.type==='pct'?`%${Math.round(+P.v)} indirim`:P.type==='price'?'İndirimli':P.type==='b2g1'?'2 al 1 öde':P.type==='b3g2'?'3 al 2 öde':'İkincisi %50'};
-const pexplain=i=>{const P=i.promo;return P.type==='pct'?`Fiyata %${Math.round(+P.v)} indirim uygulanır.`:P.type==='price'?`${pr(i.price)} yerine ${pr(+P.v)}.`:P.type==='b2g1'?'İki adet alana biri hediye.':P.type==='b3g2'?'Üç adet alana biri hediye.':'Aynı üründen ikincisinde %50 indirim.'};
-const pwhen=i=>{const P=i.promo;let s='';if(P.weekdays)s+='hafta içi ';if(P.from&&P.to)s+=`${esc(P.from).replace(':','.')}–${esc(P.to).replace(':','.')} arası `;if(okDate(P.until))s+=new Date(P.until+'T12:00:00').toLocaleDateString('tr-TR',{day:'numeric',month:'long'})+' tarihine kadar ';s=s.trim();return s?s.charAt(0).toLocaleUpperCase('tr')+s.slice(1)+' geçerli.':''};
-const promoBox=i=>{if(!i.promo||!i.promo.type||pExpired(i))return '';const on=promoOn(i),w=pwhen(i);return on?`<div class="pbox">${I.tag}<div><b>${plabel(i)}</b><span>${pexplain(i)}${w?' '+w:''}</span></div></div>`:`<div class="pbox off">${I.tag}<div><b>${plabel(i)}</b><span>Bu kampanya şu an geçerli değil. ${w}</span></div></div>`};
+const plabel=i=>{const P=PR(i);return P.type==='pct'?`%${Math.round(+P.v)} indirim`:P.type==='price'?'İndirimli':P.type==='b2g1'?'2 al 1 öde':P.type==='b3g2'?'3 al 2 öde':P.type==='gift'?`${esc(P.gift)} bedava`:'İkincisi %50'};
+const pexplain=i=>{const P=PR(i);return P.type==='pct'?`Fiyata %${Math.round(+P.v)} indirim uygulanır.`:P.type==='price'?`${pr(i.price)} yerine ${pr(+P.v)}.`:P.type==='b2g1'?'İki adet alana biri hediye.':P.type==='b3g2'?'Üç adet alana biri hediye.':P.type==='gift'?`Bu ürünü alana yanında ${giftIn(P)} bedava.`:'Aynı üründen ikincisinde %50 indirim.'};
+const pwhen=i=>{const P=PR(i);let s='';if(P.weekdays)s+='hafta içi ';if(P.from&&P.to)s+=`${esc(P.from).replace(':','.')}–${esc(P.to).replace(':','.')} arası `;if(okDate(P.until))s+=new Date(P.until+'T12:00:00').toLocaleDateString('tr-TR',{day:'numeric',month:'long'})+' tarihine kadar ';s=s.trim();return s?s.charAt(0).toLocaleUpperCase('tr')+s.slice(1)+' geçerli.':''};
+const promoBox=i=>{if(!PR(i)||pExpired(i))return '';const on=promoOn(i),w=pwhen(i);return on?`<div class="pbox">${I.tag}<div><b>${plabel(i)}</b><span>${pexplain(i)}${w?' '+w:''}</span></div></div>`:`<div class="pbox off">${I.tag}<div><b>${plabel(i)}</b><span>Bu kampanya şu an geçerli değil. ${w}</span></div></div>`};
 const fbadge=i=>promoOn(i)?`<span class="fb pr">${plabel(i)}</span>`:i.isNew?'<span class="fb">Yeni</span>':i.feat?'<span class="fb">Önerilen</span>':'';
 const tags=i=>`<span class="tags">${promoOn(i)?`<span class="pill pr">${plabel(i)}</span>`:''}${has(i.kcal)?`<span class="pill k">${i.kcal} kcal</span>`:'<span class="pill r">Kalori girilmedi</span>'}${i.isNew?'<span class="pill k">Yeni</span>':''}${i.vegan?'<span class="pill g">Vegan</span>':''}${szl(i)?`<span class="pill">${szl(i).length} boy</span>`:''}${i.al.slice(0,3).map(a=>`<span class="pill">${ALN[a]}</span>`).join('')}${i.al.length>3?`<span class="pill">+${i.al.length-3}</span>`:''}</span>`;
 
@@ -753,7 +757,7 @@ function renderList(){
  const base=S.items.filter(i=>(U.cat==='all'||i.cat===U.cat)&&(!q||(i.name+' '+i.ing).toLocaleLowerCase('tr').includes(q)));
  const vis=base.filter(pass),hid=base.length-vis.length;
  let h='';
- if(!q&&!filtersOn()){const cp=S.items.filter(i=>promoOn(i)&&!i.out);if(cp.length)h+=`<h3 class="gh big">Kampanyalar</h3><div class="feat">${cp.map(i=>`<button class="fc" data-open="${i.id}"><span class="fb pr">${plabel(i)}</span>${fth(i)}<div><b>${esc(i.name)}</b><span>${pp(i)}</span></div></button>`).join('')}</div>`}
+ if(!q&&!filtersOn()){const pa=S.items.filter(i=>promoOn(i)&&!i.out),cp=pa.filter(i=>PR(i)!==catPR(catOf(i))),cc=S.cats.map(c=>[c,pa.find(i=>i.cat===c.id&&PR(i)===catPR(c))]).filter(x=>x[1]);if(cp.length||cc.length)h+=`<h3 class="gh big">Kampanyalar</h3><div class="feat">${cc.map(([c,i])=>`<button class="fc" data-cat="${esc(c.id)}"><span class="fb pr">${plabel(i)}</span>${fth(i)}<div><b>${esc(c.name)}</b><span>Yanında ${giftIn(PR(i))} bedava</span></div></button>`).join('')}${cp.map(i=>`<button class="fc" data-open="${i.id}"><span class="fb pr">${plabel(i)}</span>${fth(i)}<div><b>${esc(i.name)}</b><span>${pp(i)}</span></div></button>`).join('')}</div>`}
  if(U.cat==='all'&&!q&&!filtersOn()&&S.theme.layout!=='compact'){const f=S.items.filter(i=>i.feat&&!i.out);if(f.length)h+=`<p class="gh big">Önerilenler</p><div class="feat">${f.map(i=>`<button class="fc" data-open="${i.id}">${fth(i)}<div><b>${esc(i.name)}</b><span>${pp(i)}${has(i.kcal)?' · '+i.kcal+' kcal':''}</span></div></button>`).join('')}</div>`}
  if(hid)h+=`<p class="gh" style="margin-bottom:14px">Filtreleriniz nedeniyle ${hid} ürün gizlendi. <button class="lnk" style="font-size:13px;min-height:0" data-act="clearF">Temizle</button></p>`;
  for(const[k,n]of CATS){const g=vis.filter(i=>i.cat===k);if(!g.length)continue;
