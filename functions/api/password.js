@@ -8,8 +8,8 @@ export async function onRequestPost({ request, env }) {
   let b = {}; try { b = (await request.json()) || {} } catch (e) {}
   await new Promise(r => setTimeout(r, 400));
   if (!await checkPassword(b.current, env)) return json({ error: 'Mevcut şifre yanlış.' }, 401);
-  if (typeof b.next !== 'string' || b.next.trim() !== b.next || b.next.length < 8 || b.next.length > 100)
-    return json({ error: 'Yeni şifre en az 8 karakter olmalı, başında ve sonunda boşluk olmamalı.' }, 400);
+  if (typeof b.next !== 'string' || b.next.trim() !== b.next || b.next.length < 6 || b.next.length > 100)
+    return json({ error: 'Yeni şifre en az 6 karakter olmalı, başında ve sonunda boşluk olmamalı.' }, 400);
   if (b.next === b.current) return json({ error: 'Yeni şifre eskisiyle aynı olamaz.' }, 400);
   await setPassword(b.next, env);
   return json({ ok: true });
